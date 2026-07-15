@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Data Files
+*.mbox
+*.eml
+*.csv
+
+# Dependencies
+node_modules/
+
+# IDE/Config
+.gemini/
+.vscode/
+.agents/

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBOX Viewer - Forensics Workstation</title>
+    <!-- Fonts: Outfit (Sans) and JetBrains Mono (Monospace) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="styles/main.css" rel="stylesheet">
+    <link href="styles/viewer.css" rel="stylesheet">
+    <link href="styles/dark.css" rel="stylesheet">
+    
+    <!-- External Libraries -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+
+    <!-- App Scripts -->
+    <script type="module" src="js/app.js"></script>
+</head>
+<body class="theme-dark">
+    <!-- Landing / Upload Screen -->
+    <div id="landing-screen" class="screen active">
+        <header class="landing-header">
+            <div class="logo">
+                <i data-lucide="terminal"></i>
+                <span class="mono">MBOX_VIEWER</span>
+            </div>
+            <div class="header-status mono">
+                <span>[OFFLINE_MODE]</span>
+                <span class="status-dot"></span>
+            </div>
+        </header>
+
+        <div class="hero-split">
+            <!-- Left Side: Copy -->
+            <div class="hero-content">
+                <h1 class="mono animate-fade-up" style="animation-delay: 0.1s;">Browser-Native<br>Email Forensics.</h1>
+                <p class="animate-fade-up" style="animation-delay: 0.2s;">
+                    A fully local, zero-upload tool for parsing and analyzing `.mbox` archives. 
+                    Extract MIME structures, raw headers, and inspect digital evidence without 
+                    data ever leaving your machine.
+                </p>
+                <div class="features-list animate-fade-up" style="animation-delay: 0.3s;">
+                    <div class="feature-item">
+                        <i data-lucide="shield-check"></i>
+                        <div class="feature-text">
+                            <h3 class="mono">PRIVACY-FIRST</h3>
+                            <p>No backend. 100% client-side parsing.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="zap"></i>
+                        <div class="feature-text">
+                            <h3 class="mono">INSTANT SEARCH</h3>
+                            <p>Filter thousands of records in milliseconds.</p>
+                        </div>
+                    </div>
+                    <div class="feature-item">
+                        <i data-lucide="file-code-2"></i>
+                        <div class="feature-text">
+                            <h3 class="mono">RAW MIME INSPECTION</h3>
+                            <p>Direct access to headers and envelope data.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Side: Dropzone & Hero Image -->
+            <div class="hero-action animate-fade-up" style="animation-delay: 0.4s;">
+                <img src="assets/hero.png" alt="Abstract 3D Glass Envelope" class="hero-image floating">
+                <div class="upload-container glass-panel">
+                    <div class="upload-zone" id="upload-zone">
+                        <div id="upload-content">
+                            <div class="upload-icon-wrapper">
+                                <i data-lucide="database"></i>
+                            </div>
+                            <h2 class="mono">MOUNT_ARCHIVE</h2>
+                            <p>Drag and drop your .mbox file here</p>
+                            <button class="btn-primary" onclick="document.getElementById('file-input').click()">Browse Files</button>
+                        </div>
+                        <div id="upload-loader" class="hidden">
+                            <div class="upload-icon-wrapper">
+                                <i data-lucide="loader" style="animation: spin 2s linear infinite;"></i>
+                            </div>
+                            <h2 class="mono" id="upload-loader-text">PARSING...</h2>
+                        </div>
+                        <input type="file" id="file-input" accept=".mbox,.txt" hidden>
+                    </div>
+                    <div class="upload-decor">
+                        <span class="mono text-sm">SUPPORTED FORMAT: .MBOX, .TXT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+    
+    <!-- Custom Context Menu -->
+    <div id="context-menu" class="context-menu hidden">
+        <div class="menu-item" id="menu-tag-evidence"><i data-lucide="bookmark"></i> Toggle Evidence Tag</div>
+        <div class="menu-item" id="menu-extract-eml"><i data-lucide="file-down"></i> Extract to .EML</div>
+        <div class="menu-item" id="menu-copy-ip"><i data-lucide="globe"></i> Copy Origin IP</div>
+        <div class="menu-item" id="menu-copy-sender"><i data-lucide="user"></i> Copy Sender</div>
+    </div>
+    
+    <!-- Raw MIME Inspector Modal -->
+    <div id="mime-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel" style="width: 1000px; height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h2>Raw Source Inspector</h2>
+                <button id="btn-close-mime" class="btn-icon"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="flex: 1; overflow: auto;">
+                <pre id="mime-content" class="mono text-sm" style="background: rgba(0,0,0,0.4); padding: 16px; border-radius: 8px; color: #a1a1aa;"></pre>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Analytics Modal -->
+    <div id="analytics-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-panel" style="width: 1200px; height: 85vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h2>Forensics Analytics</h2>
+                <button id="btn-close-modal" class="btn-icon"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" style="flex: 1; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; padding: 16px;">
+                <div style="display: flex; gap: 24px; min-height: 250px;">
+                    <div style="flex: 1;"><canvas id="chart-timeline"></canvas></div>
+                    <div style="flex: 1;"><canvas id="chart-senders"></canvas></div>
+                </div>
+                <div style="display: flex; gap: 24px; min-height: 250px;">
+                    <div style="flex: 1;"><canvas id="chart-auth"></canvas></div>
+                    <div style="flex: 1;"><canvas id="chart-attachments"></canvas></div>
+                </div>
+                <div style="display: flex; gap: 24px; min-height: 250px;">
+                    <div style="flex: 1;"><canvas id="chart-dow"></canvas></div>
+                    <div style="flex: 1;"><canvas id="chart-domains"></canvas></div>
+                </div>
+                <div style="flex: 1; display: flex; flex-direction: column; min-height: 500px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <h3 style="color: var(--text-secondary);">Communication Network Graph</h3>
+                        <button id="btn-toggle-physics" class="btn-secondary btn-small mono"><i data-lucide="pause"></i> FREEZE PHYSICS</button>
+                    </div>
+                    <div id="network-graph" style="flex: 1; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(0,0,0,0.2);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Viewer Screen -->
+    <div id="viewer-screen" class="screen">
+        <header class="app-header">
+            <div class="logo">
+                <i data-lucide="terminal"></i>
+                <span class="mono">MBOX_VIEWER</span>
+            </div>
+            <div class="search-bar">
+                <i data-lucide="search"></i>
+                <input type="text" id="search-input" placeholder="Query records...">
+                <button id="btn-filter-attach" class="btn-icon" title="Filter by Attachments" style="margin-left:auto; background:none; border:none; color:var(--text-secondary); cursor:pointer;">
+                    <i data-lucide="paperclip"></i>
+                </button>
+            </div>
+            <div class="header-actions">
+                <button id="btn-theme-toggle" class="btn-icon" title="Toggle Theme">
+                    <i data-lucide="moon"></i>
+                </button>
+            </div>
+        </header>
+        
+        <div class="app-body">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="sidebar-nav mono">
+                    <a href="#" class="nav-item active" id="filter-all"><span class="nav-item-inner"><i data-lucide="inbox"></i> INBOX</span> <span class="badge" id="inbox-count">0</span></a>
+                    <a href="#" class="nav-item" id="filter-evidence"><span class="nav-item-inner"><i data-lucide="bookmark"></i> TAGGED_EVIDENCE</span> <span class="badge" id="evidence-count">0</span></a>
+                    <a href="#" class="nav-item" id="btn-show-analytics"><i data-lucide="bar-chart-2"></i> ANALYTICS</a>
+                    <a href="#" class="nav-item"><i data-lucide="paperclip"></i> ATTACHMENTS</a>
+                </nav>
+                
+                <div class="sidebar-stats">
+                    <h4 class="mono" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">DATASET_STATS</h4>
+                    <div id="stats-list" style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="stat-row mono">
+                            <span>TOTAL_RECORDS</span>
+                            <span id="stat-total" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-row mono">
+                            <span>UNIQUE_ACTORS</span>
+                            <span id="stat-actors" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-row mono">
+                            <span>TOTAL_PAYLOADS</span>
+                            <span id="stat-attachments" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-row mono" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+                            <span>DATE_RANGE</span>
+                            <span id="stat-dates" class="stat-value" style="font-size: 0.7rem; color: var(--text-secondary);">N/A</span>
+                        </div>
+                    </div>
+                <div class="sidebar-stats" style="margin-top: var(--spacing-md);">
+                    <h4 class="mono" style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px;">FILE_HASH (SHA-256)</h4>
+                    <div class="mono text-sm" id="file-hash" style="color: var(--text-primary); word-break: break-all; font-size: 0.75rem; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 4px; border: 1px solid var(--border-subtle);">
+                        CALCULATING...
+                    </div>
+                </div>
+            </aside>
+            
+            <div class="resizer" id="resizer-1"></div>
+            
+            <!-- Middle Column: Email Index -->
+            <section class="email-list-container" id="pane-list">
+                <div class="list-header" style="justify-content: space-between;">
+                    <h2 class="mono">RECORD_INDEX</h2>
+                    <div style="display: flex; gap: 8px;">
+                        <button id="btn-export-csv" class="btn-icon" title="Export to CSV" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);">
+                            <i data-lucide="download"></i>
+                        </button>
+                        <button id="btn-sort" class="btn-icon" title="Sort Timeline" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);">
+                            <i data-lucide="arrow-down-up"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="email-list" id="email-list">
+                    <!-- Emails injected here -->
+                </div>
+            </section>
+            
+            <div class="resizer" id="resizer-2"></div>
+            
+            <!-- Email Viewer -->
+            <section class="viewer-container" id="pane-viewer">
+                <div class="viewer-placeholder" id="viewer-placeholder">
+                    <div class="placeholder-card">
+                        <i data-lucide="inbox" class="placeholder-icon"></i>
+                        <h2>No evidence selected</h2>
+                        <p>Select a record from the index to view its parsed contents, MIME structure, and attachments.</p>
+                    </div>
+                </div>
+                <div class="viewer-content hidden" id="viewer-content">
+                    <div class="email-detail-header">
+                        <h2 id="view-subject" class="view-subject">Subject</h2>
+                        <div class="metadata-grid mono">
+                            <div class="meta-row">
+                                <span class="meta-label">SRC:</span>
+                                <span id="view-from" class="meta-value"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label">DST:</span>
+                                <span id="view-to" class="meta-value"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label">Date</span>
+                                <span id="view-date" class="meta-value"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label">Origin IP</span>
+                                <span id="view-ip" class="meta-value" style="color: var(--accent-primary);"></span>
+                            </div>
+                            <div class="meta-row">
+                                <span class="meta-label">Auth</span>
+                                <span class="meta-value auth-badges" style="display:flex; gap:6px;">
+                                    <span id="badge-spf" class="auth-badge">SPF: NONE</span>
+                                    <span id="badge-dkim" class="auth-badge">DKIM: NONE</span>
+                                    <span id="badge-dmarc" class="auth-badge">DMARC: NONE</span>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="forensics-actions" style="display:flex; flex-wrap:wrap; gap: 8px;">
+                            <button id="btn-view-tag" class="btn-secondary btn-small mono"><i data-lucide="bookmark"></i> TAG_EVIDENCE</button>
+                            <button id="btn-view-find-related" class="btn-secondary btn-small mono"><i data-lucide="search"></i> FIND_RELATED</button>
+                            <button id="btn-view-copy-ip" class="btn-secondary btn-small mono"><i data-lucide="globe"></i> COPY_IP</button>
+                            <button id="btn-view-copy-sender" class="btn-secondary btn-small mono"><i data-lucide="user"></i> COPY_SENDER</button>
+                            <button id="btn-view-copy-subject" class="btn-secondary btn-small mono"><i data-lucide="type"></i> COPY_SUBJECT</button>
+                            <button id="btn-view-print" class="btn-secondary btn-small mono"><i data-lucide="printer"></i> PRINT_REPORT</button>
+                            <button id="btn-inspect-mime" class="btn-secondary btn-small mono"><i data-lucide="code"></i> INSPECT_SRC</button>
+                            <button id="btn-forensics" class="btn-primary btn-small mono"><i data-lucide="binary"></i> EXTRACT_RAW</button>
+                        </div>
+                    </div>
+                    
+                    <div class="email-body" id="view-body">
+                        <!-- Body content injected here -->
+                    </div>
+                    
+                    <div class="extracted-urls-area hidden" id="view-urls" style="margin-top: 16px; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <h3 class="mono" style="margin-bottom: 12px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; color: var(--text-secondary);"><i data-lucide="link"></i> EXTRACTED_URLS (DEFANGED)</h3>
+                        <div id="urls-list" class="mono text-sm" style="display: flex; flex-direction: column; gap: 8px; color: var(--accent-primary); word-break: break-all; max-height: 150px; overflow-y: auto;"></div>
+                    </div>
+                    
+                    <div class="attachments-area hidden" id="view-attachments">
+                        <h3 class="mono">ATTACHED_PAYLOADS</h3>
+                        <div class="attachments-list" id="attachments-list"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

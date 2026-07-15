@@ -1,0 +1,27 @@
+/* Aurora Palette (Vibrant Cyber-Forensics) */
+.theme-dark {
+    /* Deep Space Navy */
+    --bg-primary: #050814; 
+    --bg-secondary: #0f172a; 
+    --bg-hover: #1e293b; 
+    --bg-elevated: rgba(15, 23, 42, 0.85); 
+    
+    /* Vibrant Text */
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8; 
+    
+    /* Sleek borders */
+    --border-color: #1e293b;
+    --border-subtle: #334155;
+    
+    /* Neon Accents */
+    --accent-primary: #00f0ff;
+    --accent-text: #000000;
+    --accent-hover: #67e8f9;
+    --accent-secondary: #8b5cf6;
+    
+    /* Utility */
+    --danger: #f43f5e;
+    --success: #10b981;
+    --warning: #fbbf24;
+}
