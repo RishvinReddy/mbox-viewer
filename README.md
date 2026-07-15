@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./icon.png" alt="MBOX Viewer Logo" width="250" height="250" style="border-radius: 20%; box-shadow: 0 4px 30px rgba(0, 240, 255, 0.4);" />
+  <img src="./icon.png" alt="MBOX Viewer Logo" width="500" height="500" style="border-radius: 20%; box-shadow: 0 4px 30px rgba(0, 240, 255, 0.4);" />
   
   # MBOX Viewer & Forensics Workstation
   
