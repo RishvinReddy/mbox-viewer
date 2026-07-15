@@ -33,17 +33,20 @@ Built with an ultra-premium, dark-mode cyber aesthetic, it processes everything 
 The core philosophy of this tool is **Zero Backend Dependency**. It leverages modern HTML5 web APIs to process massive files locally.
 
 ```mermaid
-architecture-beta
-    group client(cloud)[Client Browser]
+flowchart LR
+    subgraph Browser["Client Browser (100% Offline)"]
+        UI["Sleek UI (CSS/HTML)"]
+        Parser["MBOX Parser Engine"]
+        Sanitizer["DOMPurify Sandbox"]
+        Graph["Vis.js Threat Graph"]
+    end
 
-    service ui(server)[Sleek UI (CSS/HTML)] in client
-    service parser(database)[MBOX Parser Engine] in client
-    service sanitizer(database)[DOMPurify Sandbox] in client
-    service graph(server)[Vis.js Threat Graph] in client
+    UI <--> Parser
+    Parser --> Sanitizer
+    Parser --> Graph
 
-    ui:R --> L:parser
-    parser:R --> L:sanitizer
-    parser:T --> B:graph
+    classDef default fill:#0a0a0a,stroke:#00f0ff,stroke-width:2px,color:#fff;
+    style Browser fill:transparent,stroke:#00f0ff,stroke-dasharray: 5 5,color:#fff;
 ```
 
 ## 🔄 Data Processing Flow
