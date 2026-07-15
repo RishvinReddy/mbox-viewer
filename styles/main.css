@@ -174,9 +174,7 @@ h1, h2, h3, h4 {
 
 /* Landing Screen Background */
 #landing-screen {
-    background: linear-gradient(-45deg, #050814, #0f172a, #1e1b4b, #0c4a6e);
-    background-size: 400% 400%;
-    animation: aurora 15s ease infinite;
+    background: radial-gradient(circle at 50% 0%, #0a0a0a 0%, #000000 100%);
     position: relative;
 }
 
@@ -195,12 +193,6 @@ h1, h2, h3, h4 {
     opacity: 0.2;
     pointer-events: none;
     z-index: 0;
-}
-
-@keyframes aurora {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
 }
 
 /* Landing Header */
@@ -263,11 +255,12 @@ h1, h2, h3, h4 {
 }
 
 .hero-content > p {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     color: var(--text-secondary);
-    line-height: 1.6;
+    line-height: 1.7;
     margin-bottom: var(--spacing-xl);
     max-width: 500px;
+    font-weight: 400;
 }
 
 /* Animations & Polish */
@@ -326,10 +319,11 @@ h1, h2, h3, h4 {
     width: 800px;
     height: 800px;
     object-fit: contain;
-    opacity: 0.8;
+    opacity: 0.4;
     z-index: 0;
     pointer-events: none;
-    mix-blend-mode: screen;
+    mix-blend-mode: color-dodge;
+    filter: saturate(1.2) contrast(1.2);
 }
 
 .upload-container {
@@ -339,12 +333,12 @@ h1, h2, h3, h4 {
 }
 
 .glass-panel {
-    background: rgba(15, 23, 42, 0.5);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
+    background: linear-gradient(135deg, rgba(20, 20, 20, 0.4) 0%, rgba(10, 10, 10, 0.6) 100%);
+    backdrop-filter: blur(48px);
+    -webkit-backdrop-filter: blur(48px);
     border-radius: var(--border-radius-lg);
-    box-shadow: 0 24px 48px rgba(0,0,0,0.7), inset 0 2px 4px rgba(255,255,255,0.1), 0 0 60px rgba(0, 240, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.1), 0 0 60px rgba(0, 240, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .upload-zone {

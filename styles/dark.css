@@ -1,10 +1,10 @@
-/* Aurora Palette (Vibrant Cyber-Forensics) */
+/* Obsidian Palette (Enterprise Cyber) */
 .theme-dark {
-    /* Deep Space Navy */
-    --bg-primary: #050814; 
-    --bg-secondary: #0f172a; 
-    --bg-hover: #1e293b; 
-    --bg-elevated: rgba(15, 23, 42, 0.85); 
+    /* Deep Space Obsidian */
+    --bg-primary: #020202; 
+    --bg-secondary: #0a0a0a; 
+    --bg-hover: #141414; 
+    --bg-elevated: rgba(10, 10, 10, 0.4); 
     
     /* Vibrant Text */
     --text-primary: #f8fafc;
