@@ -25,6 +25,13 @@
     <script type="module" src="./js/app.js"></script>
 </head>
 <body class="theme-dark">
+    <!-- Chrome Recommended Alert -->
+    <div id="chrome-alert" class="mono text-sm" style="background: rgba(0, 240, 255, 0.05); color: var(--accent-primary); text-align: center; padding: 8px 16px; border-bottom: 1px solid rgba(0, 240, 255, 0.15); display: flex; justify-content: center; align-items: center; gap: 12px; z-index: 100; position: relative;">
+        <i data-lucide="chrome" style="width: 16px; height: 16px;"></i>
+        <span style="font-weight: 500; letter-spacing: 0.05em;">FOR BEST EXPERIENCE USE CHROME</span>
+        <button onclick="document.getElementById('chrome-alert').style.display='none'" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; margin-left: auto; padding: 4px; display: flex;"><i data-lucide="x" style="width: 14px; height: 14px;"></i></button>
+    </div>
+
     <!-- Landing / Upload Screen -->
     <div id="landing-screen" class="screen active">
         <header class="landing-header">
@@ -97,10 +104,7 @@
                         <input type="file" id="file-input" accept=".mbox,.txt" hidden>
                     </div>
                     <div class="upload-decor">
-                        <span class="mono text-sm">SUPPORTED FORMAT: .MBOX, .TXT</span><br>
-                        <span class="mono text-sm" style="color: var(--accent-primary); opacity: 0.8; display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; font-weight: 500;">
-                            <i data-lucide="chrome" style="width: 14px; height: 14px;"></i> FOR BEST EXPERIENCE USE CHROME
-                        </span>
+                        <span class="mono text-sm">SUPPORTED FORMAT: .MBOX, .TXT</span>
                     </div>
                 </div>
             </div>
