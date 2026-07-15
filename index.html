@@ -27,11 +27,11 @@
 <body class="theme-dark">
     <!-- Landing / Upload Screen -->
     <div id="landing-screen" class="screen active">
-        <!-- Chrome Recommended Alert -->
-        <div id="chrome-alert" class="mono text-sm" style="background: rgba(0, 240, 255, 0.05); color: var(--accent-primary); text-align: center; padding: 8px 16px; border-bottom: 1px solid rgba(0, 240, 255, 0.15); display: flex; justify-content: center; align-items: center; gap: 12px; z-index: 100; position: relative;">
-            <i data-lucide="chrome" style="width: 16px; height: 16px;"></i>
-            <span style="font-weight: 500; letter-spacing: 0.05em;">FOR BEST EXPERIENCE USE CHROME</span>
-            <button onclick="document.getElementById('chrome-alert').style.display='none'" style="background: none; border: none; color: var(--text-secondary); cursor: pointer; margin-left: auto; padding: 4px; display: flex;"><i data-lucide="x" style="width: 14px; height: 14px;"></i></button>
+        <!-- Chrome Recommended Alert (Yellow Popup) -->
+        <div id="chrome-alert" style="position: absolute; top: 128px; left: 50%; transform: translateX(-50%); background: #fef0c7; border: 2px solid #eab308; border-radius: 12px; padding: 12px 24px; display: flex; align-items: center; justify-content: center; gap: 16px; z-index: 999; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+            <i data-lucide="alert-circle" style="color: #1a1a1a; width: 24px; height: 24px;"></i>
+            <span style="color: #1a1a1a; font-family: var(--font-sans); font-size: 1.05rem; font-weight: 500;">FOR BEST EXPERIENCE USE CHROME</span>
+            <button onclick="document.getElementById('chrome-alert').style.display='none'" style="background: #fde08b; border: none; border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #1a1a1a; margin-left: 12px; transition: background 0.2s;" onmouseover="this.style.background='#facc15'" onmouseout="this.style.background='#fde08b'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
         </div>
         <header class="landing-header">
             <div class="logo">
