@@ -1,8 +1,10 @@
 # Security Policy
 
+Security is a top priority for me, especially since MBOX Viewer is designed to handle potentially sensitive digital forensics data and emails. I built this tool to help others, and ensuring their data remains secure is paramount.
+
 ## Supported Versions
 
-Currently, only the latest `main` branch of MBOX Viewer receives security updates.
+Currently, I only actively support and provide security updates for the latest code on the `main` branch. 
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -11,17 +13,21 @@ Currently, only the latest `main` branch of MBOX Viewer receives security update
 
 ## Reporting a Vulnerability
 
-Security is a top priority for MBOX Viewer, especially since it deals with potentially sensitive forensics data.
+If you discover a security vulnerability within MBOX Viewer, I ask that you **DO NOT open a public issue**. Since this tool is meant to help people, I want to ensure vulnerabilities are handled responsibly before they are made public.
 
-If you discover a security vulnerability within MBOX Viewer, please DO NOT open a public issue. Instead, please report it privately to the maintainers.
+Instead, please report it to me privately. You can reach out to me (Rishvin Reddy) directly via email or through private messaging on GitHub. 
 
-Please send an email to Rishvin Reddy or contact the maintainer directly via GitHub. 
-Provide a detailed description of the vulnerability and, if possible, steps to reproduce it.
+When you report a vulnerability, please include:
+- A detailed description of the issue.
+- Step-by-step instructions on how I can reproduce it.
+- Any potential impact you foresee.
 
-We will acknowledge receipt of your vulnerability report and strive to send you regular updates about our progress. If a fix is required, we will prioritize it and push a patch as soon as possible.
+I will acknowledge receipt of your vulnerability report as soon as I see it. If a fix is required, I will prioritize it and push a patch to the repository as quickly as possible.
 
-## Client-Side Architecture Security
-MBOX Viewer is designed as a **100% client-side application** with no backend. 
-- MBOX files are parsed locally via the browser's File API.
-- Files and data NEVER leave the user's local machine.
-- DOMPurify is heavily utilized to sanitize raw HTML emails before rendering to prevent Cross-Site Scripting (XSS).
+## My Client-Side Security Guarantee
+I specifically architected MBOX Viewer to be a **100% client-side application**. 
+- There is NO backend server, NO database, and NO telemetry.
+- Your `.mbox` files are parsed entirely locally inside your browser using the File API.
+- Your data NEVER leaves your local machine.
+
+To protect against Cross-Site Scripting (XSS) when rendering raw HTML emails, I utilize DOMPurify to aggressively sanitize all email content before it touches the DOM. If you find a bypass for this, please let me know immediately!
