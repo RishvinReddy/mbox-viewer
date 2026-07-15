@@ -18,7 +18,7 @@ MBOX Viewer is designed for cybersecurity professionals, digital forensics inves
 
 Built with an ultra-premium, dark-mode cyber aesthetic, it processes everything **entirely in your local browser** to guarantee absolute data privacy.
 
-## 🚀 Key Features
+##  Key Features
 
 * **100% Offline & Privacy-First:** Parse gigabytes of evidence files without ever uploading your data to a remote server.
 * **Deep Intelligence Extraction:** Automatically extracts and defangs URLs (e.g., `hxxp[://]malicious[.]com`) to safely expose phishing infrastructure.
@@ -28,7 +28,7 @@ Built with an ultra-premium, dark-mode cyber aesthetic, it processes everything 
 
 ---
 
-## 🏗 System Architecture
+##  System Architecture
 
 The core philosophy of this tool is **Zero Backend Dependency**. It leverages modern HTML5 web APIs to process massive files locally.
 
@@ -49,7 +49,7 @@ flowchart LR
     style Browser fill:transparent,stroke:#00f0ff,stroke-dasharray: 5 5,color:#fff;
 ```
 
-## 🔄 Data Processing Flow
+##  Data Processing Flow
 
 Here is exactly how your `.mbox` file is processed without ever leaving your machine:
 
@@ -76,7 +76,7 @@ flowchart TD
 
 ---
 
-## 🛠 Usage & Installation
+##  Usage & Installation
 
 Because MBOX Viewer is completely static, **no backend or build tools are required!**
 
@@ -99,8 +99,8 @@ If you prefer an air-gapped environment for high-security forensics:
 
 ---
 
-## 🤝 Contributing & Security
-
+##  Contributing & Security
+ 
 This project was built to help the community. If you have feature ideas, bug fixes, or design improvements, please feel free to contribute!
 
 * **[Contributing Guidelines](./CONTRIBUTING.md)**: How to submit pull requests and issues.
@@ -109,7 +109,7 @@ This project was built to help the community. If you have feature ideas, bug fix
 
 ---
 
-## 👨‍💻 Author
+##   Author
 
 **Developed by [Rishvin Reddy](https://rishvinreddy.github.io)**. 
 
