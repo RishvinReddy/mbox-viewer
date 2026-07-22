@@ -11,6 +11,7 @@ import { AttachmentAnalysis } from './AttachmentAnalysis';
 import { AnomaliesAnalysis } from './AnomaliesAnalysis';
 import { ThreadAnalysis } from './ThreadAnalysis';
 import { LinkAnalysis } from './LinkAnalysis';
+import { IocExplorer } from './IocExplorer';
 import { Activity } from 'lucide-react';
 
 export function AnalysisWorkspace() {
@@ -26,6 +27,8 @@ export function AnalysisWorkspace() {
         return <CommunicationAnalysis />;
       case 'indicators':
         return <IndicatorsAnalysis />;
+      case 'ioc_explorer':
+        return <IocExplorer />;
       case 'relationships':
         return <RelationshipAnalysis />;
       case 'compare':

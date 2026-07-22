@@ -62,7 +62,7 @@ export class MboxCoordinator {
     } else if (this.messageQueue.length === 0 && !this.isReading && this.activeWorkers === 0) {
       // Done processing
       useMailVaultStore.getState().setParsing(false);
-      db.metadata.update(this.mailboxId, { status: 'completed' });
+      db.mailboxes.update(this.mailboxId, { status: 'completed' });
     }
   }
 
@@ -88,7 +88,7 @@ export class MboxCoordinator {
       fileHash = 'Hash Failed';
     }
 
-    await db.metadata.put({
+    await db.mailboxes.put({
       id: this.mailboxId,
       filename: this.file.name,
       size: this.file.size,

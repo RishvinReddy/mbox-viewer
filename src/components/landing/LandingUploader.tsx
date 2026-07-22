@@ -27,7 +27,7 @@ export function LandingUploader() {
     
     if (count > 0) {
       // Fetch existing metadata to show to the user
-      const metadata = await db.metadata.toArray();
+      const metadata = await db.mailboxes.toArray();
       const filename = metadata[0]?.filename || 'Existing Workspace';
       const lastUpdated = metadata[0]?.lastUpdated || new Date();
       

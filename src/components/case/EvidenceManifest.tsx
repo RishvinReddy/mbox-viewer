@@ -5,7 +5,7 @@ import { ScrollArea } from '../ui/scroll-area';
 import { format } from 'date-fns';
 
 export function EvidenceManifest() {
-  const metadataArray = useLiveQuery(() => db.metadata.toArray(), []);
+  const metadataArray = useLiveQuery(() => db.mailboxes.toArray(), []);
   const emailsCount = useLiveQuery(() => db.emails.count(), []) || 0;
   const attachmentsCount = useLiveQuery(() => db.attachments.count(), []) || 0;
   const findings = useLiveQuery(() => db.findings.toArray(), []) || [];
@@ -42,11 +42,11 @@ export function EvidenceManifest() {
       },
       findings: findings.map(f => ({
         id: f.id,
-        emailId: f.emailId,
+        caseId: f.caseId,
         title: f.title,
         severity: f.severity,
         indicators: f.indicators,
-        notes: f.notes
+        description: f.description
       }))
     };
 
@@ -189,8 +189,8 @@ export function EvidenceManifest() {
                       </span>
                     </div>
                     <div className="grid grid-cols-[100px_1fr] gap-2 text-[11px] mb-2">
-                      <span className="opacity-50">Related Email:</span>
-                      <span className="font-mono text-primary/80 truncate">{f.emailId}</span>
+                      <span className="opacity-50">Related Case:</span>
+                      <span className="font-mono text-primary/80 truncate">{f.caseId}</span>
                     </div>
                     {f.indicators.length > 0 && (
                       <div className="grid grid-cols-[100px_1fr] gap-2 text-[11px] mb-2">
@@ -204,10 +204,10 @@ export function EvidenceManifest() {
                         </div>
                       </div>
                     )}
-                    {f.notes && (
+                    {f.description && (
                       <div className="mt-3 pt-3 border-t border-border/20 text-[11px] text-muted-foreground/80 leading-relaxed">
                         <span className="opacity-50 block mb-1">Investigator Notes:</span>
-                        {f.notes}
+                        {f.description}
                       </div>
                     )}
                   </div>

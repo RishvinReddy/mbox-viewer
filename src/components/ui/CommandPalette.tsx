@@ -10,7 +10,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
   const { setViewMode, setSearchQuery } = useMailVaultStore();
-  const metadata = useLiveQuery(() => db.metadata.toArray(), []);
+  const metadata = useLiveQuery(() => db.mailboxes.toArray(), []);
 
   // Toggle the menu when ⌘K is pressed
   React.useEffect(() => {

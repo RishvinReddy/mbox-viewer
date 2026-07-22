@@ -9,6 +9,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { AnalysisWorkspace } from '../analysis/AnalysisWorkspace';
 import { TimelineExplorer } from '../timeline/TimelineExplorer';
 import { EvidenceManifest } from '../case/EvidenceManifest';
+import { CaseDashboard } from '../case/CaseDashboard';
 import { AboutPanel } from '../about/AboutPanel';
 import { CommandPalette } from '../ui/CommandPalette';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -113,6 +114,15 @@ export function AppLayout() {
           {/* Column 2: Analysis Workspace */}
           <div className="bg-background overflow-hidden flex flex-col min-w-0 relative">
             <AnalysisWorkspace />
+          </div>
+        </div>
+      ) : viewMode === 'cases' ? (
+        <div className="flex-1 w-full h-full grid grid-cols-[220px_minmax(0,1fr)]">
+          <div className="bg-sidebar border-r border-border/40 overflow-hidden flex flex-col">
+            <Sidebar />
+          </div>
+          <div className="bg-background overflow-hidden flex flex-col min-w-0 relative">
+            <CaseDashboard />
           </div>
         </div>
       ) : viewMode === 'timeline' ? (

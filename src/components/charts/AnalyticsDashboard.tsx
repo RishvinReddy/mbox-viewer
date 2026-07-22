@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export function AnalyticsDashboard() {
-  const metadata = useLiveQuery(() => db.metadata.toArray());
+  const metadata = useLiveQuery(() => db.mailboxes.toArray());
   const emails = useLiveQuery(() => db.emails.toArray());
 
   if (!metadata || !emails) {

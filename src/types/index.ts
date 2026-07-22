@@ -88,15 +88,84 @@ export interface MailboxMetadata {
 
 export interface Finding {
   id: string;
-  emailId: string;
+  caseId: string;
   title: string;
+  description: string;
   severity: 'Informational' | 'Low' | 'Medium' | 'High' | 'Critical';
-  indicators: string[];
-  notes: string;
+  indicators: string[]; // references to Indicator IDs
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface SearchIndex {
   id: string; // emailId
   text: string; // Tokenized searchable text
+}
+
+export interface InvestigationCase {
+  id: string; // UUID
+  caseNumber: string; // e.g., MBOX-2026-001
+  title: string;
+  description: string | null;
+  investigator: string;
+  status: 'open' | 'in-review' | 'closed' | 'archived';
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  createdAt: Date;
+  updatedAt: Date;
+  tags: string[];
+}
+
+export interface CaseMailbox {
+  id: string; // UUID
+  caseId: string; // UUID of the InvestigationCase
+  mailboxId: string; // SHA-256 hash or ID of the MailboxMetadata
+  addedAt: Date;
+}
+
+export type IndicatorType =
+  | 'email'
+  | 'domain'
+  | 'hostname'
+  | 'ipv4'
+  | 'ipv6'
+  | 'url'
+  | 'sha256'
+  | 'sha1'
+  | 'md5'
+  | 'message-id';
+
+export interface Indicator {
+  id: string; // UUID
+  type: IndicatorType;
+  normalizedValue: string;
+  displayValue: string;
+  firstSeen: Date | null;
+  lastSeen: Date | null;
+  observationCount: number;
+}
+
+export interface IndicatorObservation {
+  id: string; // UUID
+  indicatorId: string;
+  emailId: string;
+  source: 'header' | 'body' | 'html' | 'attachment' | 'authentication' | 'routing';
+  field?: string;
+  observedAt: Date | null;
+}
+
+export interface Evidence {
+  id: string; // UUID
+  caseId: string;
+  type: 'email' | 'indicator' | 'attachment';
+  itemId: string; // The ID of the email, indicator, or attachment
+  taggedAt: Date;
+  notes: string;
+}
+
+export interface Note {
+  id: string; // UUID
+  caseId: string;
+  content: string;
+  createdAt: Date;
+  updatedAt: Date;
 }

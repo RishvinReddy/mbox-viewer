@@ -25,7 +25,7 @@ class ParserManager {
     await db.contacts.clear();
     await db.threads.clear();
     await db.domains.clear();
-    await db.metadata.clear();
+    await db.mailboxes.clear();
     await db.searchIndex.clear();
     await db.findings.clear();
     

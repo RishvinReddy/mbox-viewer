@@ -1,9 +1,15 @@
 import { create } from 'zustand';
 
-export type ViewMode = 'inbox' | 'evidence' | 'attachments' | 'analysis' | 'timeline' | 'manifest' | 'about';
-export type AnalysisTab = 'overview' | 'communication' | 'timeline' | 'relationships' | 'domains' | 'attachments' | 'authentication' | 'anomalies' | 'indicators' | 'threads' | 'links' | 'compare';
+export type ViewMode = 'inbox' | 'cases' | 'evidence' | 'attachments' | 'analysis' | 'timeline' | 'manifest' | 'about';
+export type AnalysisTab = 'overview' | 'communication' | 'timeline' | 'relationships' | 'domains' | 'attachments' | 'authentication' | 'anomalies' | 'indicators' | 'threads' | 'links' | 'compare' | 'ioc_explorer';
 
 interface MailVaultState {
+  appMode: 'reader' | 'investigation';
+  setAppMode: (mode: 'reader' | 'investigation') => void;
+
+  activeCaseId: string | null;
+  setActiveCaseId: (id: string | null) => void;
+
   selectedEmailId: string | null;
   setSelectedEmailId: (id: string | null) => void;
   
@@ -27,6 +33,12 @@ interface MailVaultState {
 }
 
 export const useMailVaultStore = create<MailVaultState>((set) => ({
+  appMode: 'reader',
+  setAppMode: (mode) => set({ appMode: mode }),
+
+  activeCaseId: null,
+  setActiveCaseId: (id) => set({ activeCaseId: id }),
+
   selectedEmailId: null,
   setSelectedEmailId: (id) => set({ selectedEmailId: id }),
   

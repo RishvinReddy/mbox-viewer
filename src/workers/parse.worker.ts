@@ -258,14 +258,28 @@ self.onmessage = async (e: MessageEvent) => {
         for (const att of parsed.attachments) {
           const attId = generateId();
           attachmentIds.push(attId);
+          
+          let attSha256: string | undefined;
+          if (att.content) {
+            const buffer = typeof att.content === 'string' ? new TextEncoder().encode(att.content) : att.content;
+            const attHashBuffer = await crypto.subtle.digest('SHA-256', buffer as ArrayBuffer);
+            attSha256 = Array.from(new Uint8Array(attHashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+
           await db.attachments.put({
             id: attId,
             emailId,
             filename: att.filename || 'unknown',
             mimeType: att.mimeType,
             size: typeof att.content === 'string' ? new Blob([att.content]).size : att.content.byteLength,
-            content: new Blob([att.content as any], { type: att.mimeType })
+            content: new Blob([att.content as any], { type: att.mimeType }),
+            sha256: attSha256
           });
+          
+          // IOC: Attachment Hash
+          if (attSha256) {
+             await processIocCandidate('sha256', attSha256, emailId, 'attachment', 'hash', date ? new Date(date) : null);
+          }
         }
       }
 
@@ -304,6 +318,53 @@ self.onmessage = async (e: MessageEvent) => {
         text: `${subject || ''} ${from?.address || ''} ${from?.name || ''} ${parsed.text || ''}`.toLowerCase()
       });
 
+      // 7. IOC Extraction Pipeline
+      const observedDate = date ? new Date(date) : null;
+      
+      // Message-ID
+      if (parsed.messageId) {
+        await processIocCandidate('message-id', parsed.messageId, emailId, 'header', 'Message-ID', observedDate);
+      }
+      
+      // From
+      if (from?.address) {
+        await processIocCandidate('email', from.address, emailId, 'header', 'From', observedDate);
+        const domain = from.address.split('@')[1];
+        if (domain) await processIocCandidate('domain', domain, emailId, 'header', 'From Domain', observedDate);
+      }
+      
+      // To, CC, BCC
+      const allRecipients = [...to, ...((parsed.cc as any) || []), ...((parsed.bcc as any) || [])];
+      for (const rec of allRecipients) {
+         if (rec.address) {
+           await processIocCandidate('email', rec.address, emailId, 'header', 'Recipient', observedDate);
+         }
+      }
+      
+      // Originating IP
+      if (originatingIp) {
+         await processIocCandidate('ipv4', originatingIp, emailId, 'routing', 'Received IP', observedDate);
+      }
+
+      // URLs in Body
+      const urlRegex = /(https?:\/\/[^\s<]+[^<.,:;"')\]\s])/g;
+      if (parsed.text) {
+         const urls = parsed.text.match(urlRegex) || [];
+         for (const u of urls) {
+           await processIocCandidate('url', u, emailId, 'body', 'Text URL', observedDate);
+         }
+      }
+      if (parsed.html) {
+         // Also extract URLs from hrefs if needed, or just run the regex
+         const urls = parsed.html.match(urlRegex) || [];
+         for (const u of urls) {
+           await processIocCandidate('url', u, emailId, 'html', 'HTML URL', observedDate);
+         }
+      }
+      
+      // Raw Hash
+      await processIocCandidate('sha256', hashHex, emailId, 'routing', 'MBOX Record', observedDate);
+
       // Send success back to coordinator
       self.postMessage({ type: 'PARSE_SUCCESS', payload: { emailId } });
     } catch (error) {
@@ -312,3 +373,75 @@ self.onmessage = async (e: MessageEvent) => {
     }
   }
 };
+
+// IOC Helper
+async function processIocCandidate(
+  type: 'email' | 'domain' | 'hostname' | 'ipv4' | 'ipv6' | 'url' | 'sha256' | 'sha1' | 'md5' | 'message-id', 
+  value: string, 
+  emailId: string, 
+  source: 'header' | 'body' | 'html' | 'attachment' | 'authentication' | 'routing', 
+  field: string | undefined, 
+  observedAt: Date | null
+) {
+  if (!value || value.trim() === '') return;
+  
+  let normalized = value.trim();
+  
+  // Normalization
+  if (type === 'email' || type === 'domain' || type === 'hostname') {
+    normalized = normalized.toLowerCase();
+    // Remove trailing dots from domains
+    if (normalized.endsWith('.')) normalized = normalized.slice(0, -1);
+  } else if (type === 'url') {
+    try {
+      const u = new URL(normalized);
+      normalized = u.toString();
+      
+      // Auto-extract domain from URL
+      if (u.hostname) {
+         await processIocCandidate('domain', u.hostname, emailId, source, 'URL Domain', observedAt);
+      }
+    } catch(e) {
+      return; // Invalid URL, skip
+    }
+  } else if (type === 'message-id') {
+    if (normalized.startsWith('<') && normalized.endsWith('>')) {
+       normalized = normalized.slice(1, -1);
+    }
+  }
+
+  // Find existing deduplicated record
+  const existing = await db.iocs.where('normalizedValue').equals(normalized).first();
+  // Double check type to prevent domain vs hostname collisions
+  const isExactMatch = existing && existing.type === type;
+  
+  let iocId = isExactMatch ? existing.id : crypto.randomUUID();
+  
+  if (isExactMatch) {
+    await db.iocs.update(iocId, {
+      observationCount: existing.observationCount + 1,
+      lastSeen: observedAt && existing.lastSeen ? (observedAt > existing.lastSeen ? observedAt : existing.lastSeen) : existing.lastSeen || observedAt,
+      firstSeen: observedAt && existing.firstSeen ? (observedAt < existing.firstSeen ? observedAt : existing.firstSeen) : existing.firstSeen || observedAt,
+    });
+  } else {
+    await db.iocs.put({
+      id: iocId,
+      type,
+      normalizedValue: normalized,
+      displayValue: value,
+      firstSeen: observedAt,
+      lastSeen: observedAt,
+      observationCount: 1
+    });
+  }
+  
+  // Store provenance observation
+  await db.iocObservations.put({
+    id: crypto.randomUUID(),
+    indicatorId: iocId,
+    emailId,
+    source,
+    field,
+    observedAt
+  });
+}
