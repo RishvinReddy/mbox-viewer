@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { useMailVaultStore } from '@/store';
-import { Briefcase, Plus, AlertCircle, Clock, Tag, Fingerprint } from 'lucide-react';
+import { Briefcase, Plus, AlertCircle, Clock, Tag, Fingerprint, Activity, CheckCircle, RefreshCcw, XCircle } from 'lucide-react';
 import { Button } from '../ui/button';
+import { AnomalyEngine } from '@/lib/analysis/anomalyEngine';
 
 export function CaseDashboard() {
   const { activeCaseId, setActiveCaseId } = useMailVaultStore();
@@ -20,7 +21,9 @@ export function CaseDashboard() {
   const cases = useLiveQuery(() => db.cases.toArray(), []) || [];
   const evidenceCount = useLiveQuery(() => activeCaseId ? db.evidence.where('caseId').equals(activeCaseId).count() : 0, [activeCaseId]) || 0;
   const findingsCount = useLiveQuery(() => activeCaseId ? db.findings.where('caseId').equals(activeCaseId).count() : 0, [activeCaseId]) || 0;
-  const iocsCount = useLiveQuery(() => db.iocs.count(), []) || 0; // IOCs are global per session for now
+  const detectionsCount = useLiveQuery(() => activeCaseId ? db.detections.where('caseId').equals(activeCaseId).count() : 0, [activeCaseId]) || 0;
+  const iocsCount = useLiveQuery(() => db.iocs.count(), []) || 0;
+  const jobs = useLiveQuery(() => activeCaseId ? db.analysisJobs.where('caseId').equals(activeCaseId).toArray() : [], [activeCaseId]) || [];
 
   const handleCreateCase = async () => {
     if (!title || !investigator) return;
@@ -42,13 +45,37 @@ export function CaseDashboard() {
     
     // Also associate current mailbox if available
     const mailbox = await db.mailboxes.toCollection().first();
+    let totalEmails = 0;
     if (mailbox) {
+      totalEmails = mailbox.totalEmails || 0;
       await db.caseMailboxes.put({
         id: crypto.randomUUID(),
         caseId: newId,
         mailboxId: mailbox.id,
         addedAt: new Date()
       });
+    }
+
+    // Trigger Baseline Analysis
+    const jobId = crypto.randomUUID();
+    await db.analysisJobs.put({
+      id: jobId,
+      caseId: newId,
+      type: 'baseline',
+      status: 'running',
+      startedAt: new Date(),
+      completedAt: null,
+      processed: 0,
+      total: totalEmails,
+      analysisVersion: 2,
+      error: null
+    });
+
+    try {
+      await AnomalyEngine.runBaseline(newId);
+      await db.analysisJobs.update(jobId, { status: 'completed', completedAt: new Date(), processed: totalEmails });
+    } catch (e: any) {
+      await db.analysisJobs.update(jobId, { status: 'failed', error: e.message, completedAt: new Date() });
     }
 
     setActiveCaseId(newId);
@@ -184,6 +211,11 @@ export function CaseDashboard() {
             <div className="text-xs uppercase tracking-widest text-muted-foreground">Findings</div>
           </div>
           <div className="border border-border/50 bg-sidebar/30 p-4 rounded-sm flex flex-col items-center justify-center gap-2">
+            <Activity className="w-6 h-6 text-blue-500 opacity-80" />
+            <div className="text-3xl font-bold text-blue-500">{detectionsCount}</div>
+            <div className="text-xs uppercase tracking-widest text-muted-foreground">Detections</div>
+          </div>
+          <div className="border border-border/50 bg-sidebar/30 p-4 rounded-sm flex flex-col items-center justify-center gap-2">
             <Fingerprint className="w-6 h-6 text-amber-500 opacity-80" />
             <div className="text-3xl font-bold text-amber-500">{iocsCount}</div>
             <div className="text-xs uppercase tracking-widest text-muted-foreground">Indicators</div>
@@ -211,6 +243,80 @@ export function CaseDashboard() {
               <span className="text-muted-foreground uppercase text-xs block mb-1">Created At</span>
               {activeCase?.createdAt?.toLocaleString()}
             </div>
+          </div>
+        </div>
+
+        <div className="border border-border/50 rounded-sm mt-8">
+          <div className="px-4 py-2 border-b border-border/50 bg-sidebar/50 font-bold text-xs tracking-widest uppercase flex justify-between items-center">
+            <span>Analysis Status</span>
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="h-6 text-[10px]" 
+              onClick={async () => {
+                const mailbox = await db.mailboxes.toCollection().first();
+                if (!mailbox) return;
+                
+                const jobId = crypto.randomUUID();
+                await db.analysisJobs.put({
+                  id: jobId,
+                  caseId: activeCaseId,
+                  type: 'full',
+                  status: 'running',
+                  startedAt: new Date(),
+                  completedAt: null,
+                  processed: mailbox.totalEmails || 0,
+                  total: mailbox.totalEmails || 0,
+                  analysisVersion: 2,
+                  error: null
+                });
+
+                try {
+                  const { CorrelationEngine } = await import('@/lib/analysis/correlationEngine');
+                  const { ThreadEngine } = await import('@/lib/analysis/threadEngine');
+                  
+                  await ThreadEngine.reconstructThreads(mailbox.id);
+                  await CorrelationEngine.runCorrelation(activeCaseId);
+                  
+                  await db.analysisJobs.update(jobId, { status: 'completed', completedAt: new Date(), processed: mailbox.totalEmails || 0 });
+                } catch (e: any) {
+                  await db.analysisJobs.update(jobId, { status: 'failed', error: e.message, completedAt: new Date() });
+                }
+              }}
+            >
+              Run Full Analysis
+            </Button>
+          </div>
+          <div className="p-4 grid grid-cols-1 gap-4 text-sm font-mono">
+            {jobs.length === 0 ? (
+              <div className="text-muted-foreground text-xs italic">No analysis jobs have been run for this case.</div>
+            ) : (
+              jobs.sort((a, b) => (b.startedAt?.getTime() || 0) - (a.startedAt?.getTime() || 0)).map(job => (
+                <div key={job.id} className="flex justify-between items-center border border-border/30 p-3 rounded bg-muted/5">
+                  <div className="flex items-center gap-3">
+                    {job.status === 'running' ? <RefreshCcw className="w-4 h-4 text-blue-500 animate-spin" /> :
+                     job.status === 'completed' ? <CheckCircle className="w-4 h-4 text-green-500" /> :
+                     job.status === 'failed' ? <XCircle className="w-4 h-4 text-destructive" /> :
+                     <Clock className="w-4 h-4 text-muted-foreground" />}
+                    <div>
+                      <div className="font-bold uppercase tracking-wider text-xs">{job.type} Analysis</div>
+                      <div className="text-[10px] text-muted-foreground">{job.startedAt?.toLocaleString()}</div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className={`text-[10px] uppercase tracking-widest px-2 py-0.5 rounded border ${
+                      job.status === 'running' ? 'bg-blue-500/10 text-blue-500 border-blue-500/20' :
+                      job.status === 'completed' ? 'bg-green-500/10 text-green-500 border-green-500/20' :
+                      job.status === 'failed' ? 'bg-destructive/10 text-destructive border-destructive/20' :
+                      'bg-muted/50 text-muted-foreground border-border/50'
+                    }`}>
+                      {job.status}
+                    </span>
+                    {job.error && <div className="text-[9px] text-destructive mt-1 max-w-[200px] truncate">{job.error}</div>}
+                  </div>
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

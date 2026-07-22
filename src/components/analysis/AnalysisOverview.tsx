@@ -1,23 +1,23 @@
 import { useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
-import { AnomalyEngine, type Anomaly } from '@/lib/analysis/anomalyEngine';
+import type { Detection } from '@/types';
 import { AlertTriangle, ShieldAlert, FileWarning, Fingerprint, Activity } from 'lucide-react';
 import { useMailVaultStore } from '@/store';
 
 export function AnalysisOverview() {
-  const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
-  const { setAnalysisTab, setSelectedEmailId, setViewMode } = useMailVaultStore();
+  const { setAnalysisTab, setSelectedEmailId, setViewMode, activeCaseId } = useMailVaultStore();
+  
+  const detections = useLiveQuery(
+    () => activeCaseId ? db.detections.where('caseId').equals(activeCaseId).toArray() : [],
+    [activeCaseId]
+  ) || [];
 
   const emails = useLiveQuery(() => db.emails.toArray(), []) || [];
   const domains = useLiveQuery(() => db.domains.count(), []) || 0;
   const attachments = useLiveQuery(() => db.attachments.count(), []) || 0;
   
   const uniqueSenders = new Set(emails.map(e => e.from?.address).filter(Boolean)).size;
-
-  useEffect(() => {
-    AnomalyEngine.analyzeDataset().then(setAnomalies);
-  }, [emails.length]); // Re-run when emails change
 
   const handleAnomalyClick = (emailId: string) => {
     setSelectedEmailId(emailId);
@@ -33,11 +33,11 @@ export function AnalysisOverview() {
     }
   };
 
-  const getAnomalyIcon = (type: string) => {
-    switch (type) {
-      case 'auth_failure': return <ShieldAlert className="w-4 h-4" />;
-      case 'identity_mismatch': return <Fingerprint className="w-4 h-4" />;
-      case 'suspicious_attachment': return <FileWarning className="w-4 h-4" />;
+  const getAnomalyIcon = (category: string) => {
+    switch (category) {
+      case 'authentication': return <ShieldAlert className="w-4 h-4" />;
+      case 'identity': return <Fingerprint className="w-4 h-4" />;
+      case 'attachments': return <FileWarning className="w-4 h-4" />;
       default: return <AlertTriangle className="w-4 h-4" />;
     }
   };
@@ -76,24 +76,24 @@ export function AnalysisOverview() {
           ATTENTION REQUIRED
         </h2>
         
-        {anomalies.length === 0 ? (
+        {detections.length === 0 ? (
           <div className="text-sm text-muted-foreground p-8 text-center bg-card/30 border border-border/30 rounded-lg">
-            No deterministic anomalies detected in the current dataset.
+            No anomalies detected in the current case. Run baseline analysis.
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
-            {anomalies.slice(0, 8).map(anomaly => (
+            {detections.slice(0, 8).map(detection => (
               <div 
-                key={anomaly.id} 
-                onClick={() => handleAnomalyClick(anomaly.emailId)}
-                className={`p-3 rounded-lg border flex gap-3 cursor-pointer transition-colors ${getSeverityColor(anomaly.severity)} hover:brightness-110`}
+                key={detection.id} 
+                onClick={() => handleAnomalyClick(detection.emailId!)}
+                className={`p-3 rounded-lg border flex gap-3 cursor-pointer transition-colors ${getSeverityColor(detection.severity.toLowerCase())} hover:brightness-110`}
               >
                 <div className="shrink-0 mt-0.5">
-                  {getAnomalyIcon(anomaly.type)}
+                  {getAnomalyIcon(detection.category)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="font-bold text-xs uppercase tracking-wider mb-1">{anomaly.title}</div>
-                  <div className="text-[10px] opacity-80 truncate">{anomaly.description}</div>
+                  <div className="font-bold text-xs uppercase tracking-wider mb-1">{detection.title}</div>
+                  <div className="text-[10px] opacity-80 truncate">{detection.description}</div>
                 </div>
               </div>
             ))}

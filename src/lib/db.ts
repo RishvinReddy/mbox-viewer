@@ -13,7 +13,11 @@ import type {
   Indicator,
   IndicatorObservation,
   Evidence,
-  Note
+  Note,
+  Detection,
+  AnalysisJob,
+  ThreadMessage,
+  ReportSnapshot
 } from '@/types';
 
 export class MailVaultDatabase extends Dexie {
@@ -34,10 +38,16 @@ export class MailVaultDatabase extends Dexie {
   evidence!: Table<Evidence, string>;
   notes!: Table<Note, string>;
 
+  // V2.1 Phase 2 Tables
+  detections!: Table<Detection, string>;
+  analysisJobs!: Table<AnalysisJob, string>;
+  threadMessages!: Table<ThreadMessage, string>;
+  reportSnapshots!: Table<ReportSnapshot, string>;
+
   // Schema metadata
-  readonly schemaVersion = 7;
+  readonly schemaVersion = 9;
   readonly parserVersion = 3;
-  readonly analysisVersion = 1;
+  readonly analysisVersion = 2;
 
   constructor() {
     super('MailVaultDB');
@@ -49,10 +59,8 @@ export class MailVaultDatabase extends Dexie {
       contacts: 'id, address, name',
       threads: 'id, lastMessageDate',
       domains: 'domain, count',
-      mailboxes: 'id, status', // Changed from metadata to mailboxes
+      mailboxes: 'id, status',
       searchIndex: 'id, text',
-      
-      // New V2.1 Tables
       cases: 'id, caseNumber, status, priority, createdAt',
       caseMailboxes: 'id, caseId, mailboxId',
       iocs: 'id, type, normalizedValue, observationCount',
@@ -61,10 +69,8 @@ export class MailVaultDatabase extends Dexie {
       findings: 'id, caseId, severity, createdAt',
       notes: 'id, caseId, createdAt'
     }).upgrade(async (tx) => {
-      // Complete database wipe for V7 due to major architectural shift.
-      // We safely clear everything.
       if (tx.table('metadata')) {
-        await tx.table('metadata').clear(); // Clear the old table if it exists
+        await tx.table('metadata').clear();
       }
       await tx.table('emails').clear();
       await tx.table('attachments').clear();
@@ -72,9 +78,20 @@ export class MailVaultDatabase extends Dexie {
       await tx.table('threads').clear();
       await tx.table('domains').clear();
       await tx.table('searchIndex').clear();
-      
-      // Send a console warning (in production this would be handled by the UI)
       console.warn('Local database upgraded to V7. Previously imported mailbox data must be re-imported.');
+    });
+
+    // V8: V2.1 Phase 2 (Detection Model, Thread Reconstruction, Reporting)
+    this.version(8).stores({
+      detections: 'id, caseId, ruleId, category, severity, status, createdAt',
+      analysisJobs: 'id, caseId, type, status, startedAt',
+      threadMessages: 'id, threadId, emailId, parentEmailId, depth, sequence',
+      reportSnapshots: 'id, caseId, generatedAt, reportType'
+    });
+
+    // V9: Index mailboxId on threads
+    this.version(9).stores({
+      threads: 'id, mailboxId, lastMessageDate'
     });
   }
 }

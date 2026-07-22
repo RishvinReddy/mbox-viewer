@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type ViewMode = 'inbox' | 'cases' | 'evidence' | 'attachments' | 'analysis' | 'timeline' | 'manifest' | 'about';
+export type ViewMode = 'inbox' | 'cases' | 'evidence' | 'attachments' | 'analysis' | 'timeline' | 'manifest' | 'report' | 'about';
 export type AnalysisTab = 'overview' | 'communication' | 'timeline' | 'relationships' | 'domains' | 'attachments' | 'authentication' | 'anomalies' | 'indicators' | 'threads' | 'links' | 'compare' | 'ioc_explorer';
 
 interface MailVaultState {

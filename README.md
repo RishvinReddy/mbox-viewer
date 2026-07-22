@@ -507,8 +507,13 @@ Full walkthrough → **[HOW_TO_USE.md](HOW_TO_USE.md)**
 | Evidence Manifest export | ✅ Shipped |
 | Authentication analysis (SPF/DKIM/DMARC) | ✅ Shipped |
 | Timeline explorer | ✅ Shipped |
-| Advanced relationship graphs | 🔜 Planned |
-| IOC correlation engine | 🔜 Planned |
+| Cross-Email Correlation Engine | ✅ Shipped |
+| Interactive Relationship Graphs | ✅ Shipped |
+| IOC Threat Intelligence Extraction | ✅ Shipped |
+| Thread & Conversation Reconstruction | ✅ Shipped |
+| Rule-Based Anomaly Detection | ✅ Shipped |
+| Investigation Case Management | ✅ Shipped |
+| Comprehensive PDF/Print Case Reports | ✅ Shipped |
 | Advanced query language | 🔜 Planned |
 | AI-assisted investigation | 🔜 Planned |
 | Multi-mailbox workspaces | 🔜 Planned |

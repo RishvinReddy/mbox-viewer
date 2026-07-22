@@ -1,5 +1,6 @@
 import { useMailVaultStore } from '@/store';
 import { db } from '@/lib/db';
+import { ThreadEngine } from '@/lib/analysis/threadEngine';
 
 const CHUNK_SIZE = 1024 * 1024 * 4; // Start with 4MB chunks
 const MAX_WORKERS = navigator.hardwareConcurrency ? Math.max(1, navigator.hardwareConcurrency - 1) : 3;
@@ -61,8 +62,17 @@ export class MboxCoordinator {
       });
     } else if (this.messageQueue.length === 0 && !this.isReading && this.activeWorkers === 0) {
       // Done processing
-      useMailVaultStore.getState().setParsing(false);
-      db.mailboxes.update(this.mailboxId, { status: 'completed' });
+      (async () => {
+        try {
+          await db.mailboxes.update(this.mailboxId, { status: 'completed' });
+          // Run Phase 2 Thread Reconstruction automatically
+          await ThreadEngine.reconstructThreads(this.mailboxId);
+        } catch (err) {
+          console.error("Post-parsing analysis failed:", err);
+        } finally {
+          useMailVaultStore.getState().setParsing(false);
+        }
+      })();
     }
   }
 

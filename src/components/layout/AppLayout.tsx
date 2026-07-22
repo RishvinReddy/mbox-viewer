@@ -9,6 +9,7 @@ import { WelcomeScreen } from './WelcomeScreen';
 import { AnalysisWorkspace } from '../analysis/AnalysisWorkspace';
 import { TimelineExplorer } from '../timeline/TimelineExplorer';
 import { EvidenceManifest } from '../case/EvidenceManifest';
+import { InvestigationReport } from '../case/InvestigationReport';
 import { CaseDashboard } from '../case/CaseDashboard';
 import { AboutPanel } from '../about/AboutPanel';
 import { CommandPalette } from '../ui/CommandPalette';
@@ -144,6 +145,16 @@ export function AppLayout() {
           
           {/* Evidence Manifest */}
           <EvidenceManifest />
+        </div>
+      ) : viewMode === 'report' ? (
+        <div className="flex-1 w-full h-full min-h-0 flex">
+          {/* Column 1: Sidebar */}
+          <div className="w-[220px] shrink-0 bg-sidebar border-r border-border/40 h-full flex flex-col">
+            <Sidebar />
+          </div>
+          
+          {/* Investigation Report */}
+          <InvestigationReport />
         </div>
       ) : viewMode === 'about' ? (
         <div className="flex-1 w-full h-full min-h-0 flex">

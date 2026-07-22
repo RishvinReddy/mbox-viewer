@@ -1,188 +1,185 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
-import { MessageSquare, Users, Clock, GitCommit } from 'lucide-react';
-import { format } from 'date-fns';
 import { useMailVaultStore } from '@/store';
-import type { Email } from '@/types';
-
-interface ThreadData {
-  id: string;
-  subject: string;
-  emails: Email[];
-  participants: Set<string>;
-  messageCount: number;
-  startDate: Date;
-  lastDate: Date;
-}
+import { MessagesSquare, ExternalLink, CornerDownRight, AlertTriangle, Calendar } from 'lucide-react';
+import type { ThreadMessage, Email } from '@/types';
 
 export function ThreadAnalysis() {
-  const emails = useLiveQuery(() => db.emails.toArray(), []) || [];
-  const { setSelectedEmailId, setViewMode } = useMailVaultStore();
-  const [filter, setFilter] = useState<'ALL' | 'LONG' | 'MULTI_PARTY'>('ALL');
+  const { activeCaseId, setSelectedEmailId, setViewMode } = useMailVaultStore();
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
 
-  const { threads, stats } = useMemo(() => {
-    const threadMap = new Map<string, ThreadData>();
-    let multiPartyCount = 0;
-    let longThreadCount = 0;
+  // We find threads associated with the current case's mailboxes
+  const activeCase = useLiveQuery(() => activeCaseId ? db.cases.get(activeCaseId) : undefined, [activeCaseId]);
+  const caseMailboxes = useLiveQuery(() => activeCaseId ? db.caseMailboxes.where('caseId').equals(activeCaseId).toArray() : [], [activeCaseId]);
+  
+  const threads = useLiveQuery(() => {
+    if (!caseMailboxes || caseMailboxes.length === 0) return [];
+    return db.threads.where('mailboxId').anyOf(caseMailboxes.map(cm => cm.mailboxId)).toArray();
+  }, [caseMailboxes]);
 
-    emails.forEach(email => {
-      // Group by explicit threadId, fallback to normalized subject
-      let tid = email.threadId;
-      if (!tid) {
-        const subj = email.subject || '';
-        tid = subj.replace(/^(re|fwd|fw|aw):\s*/i, '').trim().toLowerCase() || 'no-subject';
-      }
+  const threadMessages = useLiveQuery(() => {
+    if (!selectedThreadId) return [];
+    return db.threadMessages.where('threadId').equals(selectedThreadId).toArray();
+  }, [selectedThreadId]);
 
-      const existing = threadMap.get(tid) || {
-        id: tid,
-        subject: email.subject?.replace(/^(re|fwd|fw|aw):\s*/i, '').trim() || '(No Subject)',
-        emails: [],
-        participants: new Set<string>(),
-        messageCount: 0,
-        startDate: new Date(8640000000000000), // Max date
-        lastDate: new Date(-8640000000000000), // Min date
-      };
+  const emails = useLiveQuery(() => {
+    if (!threadMessages || threadMessages.length === 0) return [];
+    return db.emails.where('id').anyOf(threadMessages.map(tm => tm.emailId)).toArray();
+  }, [threadMessages]);
 
-      existing.emails.push(email);
-      existing.messageCount++;
-      
-      if (email.from?.address) existing.participants.add(email.from.address.toLowerCase());
-      email.to.forEach(t => t.address && existing.participants.add(t.address.toLowerCase()));
-      email.cc?.forEach(c => c.address && existing.participants.add(c.address.toLowerCase()));
-
-      const d = email.date ? new Date(email.date) : null;
-      if (d) {
-        if (d < existing.startDate) existing.startDate = d;
-        if (d > existing.lastDate) existing.lastDate = d;
-      }
-
-      threadMap.set(tid, existing);
-    });
-
-    const threadList = Array.from(threadMap.values())
-      .filter(t => t.messageCount > 1) // Only show actual threads (2+ messages)
-      .sort((a, b) => b.messageCount - a.messageCount);
-
-    threadList.forEach(t => {
-      if (t.messageCount >= 5) longThreadCount++;
-      if (t.participants.size >= 3) multiPartyCount++;
-      
-      // Sort emails chronologically within the thread
-      t.emails.sort((a, b) => {
-        const da = a.date ? new Date(a.date).getTime() : 0;
-        const db = b.date ? new Date(b.date).getTime() : 0;
-        return da - db;
-      });
-    });
-
-    return { 
-      threads: threadList, 
-      stats: { total: threadList.length, long: longThreadCount, multi: multiPartyCount } 
-    };
-  }, [emails]);
-
-  const filteredThreads = useMemo(() => {
-    switch (filter) {
-      case 'LONG': return threads.filter(t => t.messageCount >= 5);
-      case 'MULTI_PARTY': return threads.filter(t => t.participants.size >= 3);
-      default: return threads;
-    }
-  }, [threads, filter]);
-
-  const handleOpenEmail = (emailId: string) => {
+  const handleEmailClick = (emailId: string) => {
     setSelectedEmailId(emailId);
     setViewMode('inbox');
   };
 
+  if (!activeCaseId) {
+    return (
+      <div className="flex-1 flex items-center justify-center text-muted-foreground font-mono p-8 text-center">
+        Please start or select an investigation case to view reconstructed threads.
+      </div>
+    );
+  }
+
+  // Build the hierarchical tree
+  const rootMessages: (ThreadMessage & { email?: Email, children: any[] })[] = [];
+  const messageMap = new Map<string, any>();
+
+  if (threadMessages && emails) {
+    // Initialize map
+    for (const tm of threadMessages) {
+      messageMap.set(tm.emailId, { ...tm, email: emails.find(e => e.id === tm.emailId), children: [] });
+    }
+
+    // Build tree
+    for (const tm of threadMessages) {
+      const node = messageMap.get(tm.emailId);
+      if (tm.parentEmailId && messageMap.has(tm.parentEmailId)) {
+        messageMap.get(tm.parentEmailId).children.push(node);
+      } else {
+        rootMessages.push(node);
+      }
+    }
+    
+    // Sort children by sequence
+    const sortChildren = (nodes: any[]) => {
+      nodes.sort((a, b) => a.sequence - b.sequence);
+      for (const n of nodes) {
+        if (n.children.length > 0) sortChildren(n.children);
+      }
+    };
+    sortChildren(rootMessages);
+  }
+
+  const renderMessageNode = (node: any, depth = 0) => {
+    return (
+      <div key={node.id} className="relative">
+        <div 
+          className="flex items-start gap-3 p-3 border border-border/50 bg-card rounded-lg shadow-sm hover:border-primary/50 transition-colors cursor-pointer mb-3"
+          style={{ marginLeft: `${depth * 24}px` }}
+          onClick={() => handleEmailClick(node.emailId)}
+        >
+          {depth > 0 && <CornerDownRight className="w-4 h-4 text-muted-foreground mt-1 shrink-0" />}
+          
+          <div className="flex-1 min-w-0">
+            {node.email ? (
+              <>
+                <div className="flex justify-between items-start mb-1">
+                  <div className="font-bold text-primary truncate max-w-lg" title={node.email.subject || 'No Subject'}>
+                    {node.email.subject || 'No Subject'}
+                  </div>
+                  <div className="text-xs text-muted-foreground whitespace-nowrap">
+                    {node.email.date ? new Date(node.email.date).toLocaleString() : 'Unknown Date'}
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground truncate">
+                  <span className="opacity-70">From:</span> {node.email.from?.address || 'Unknown'}
+                </div>
+                <div className="text-[10px] text-muted-foreground/70 uppercase tracking-widest mt-2 flex items-center gap-1">
+                  Sequence: {node.sequence} <span className="mx-1">•</span> Depth: {node.depth} <ExternalLink className="w-3 h-3 ml-2" />
+                </div>
+              </>
+            ) : (
+              <div className="flex items-center gap-2 text-destructive py-2">
+                <AlertTriangle className="w-4 h-4" />
+                <span className="font-bold text-sm">Referenced message not present in this archive</span>
+                <span className="text-xs opacity-70 ml-2">(Message-ID: {node.emailId})</span>
+              </div>
+            )}
+          </div>
+        </div>
+        {node.children.map((child: any) => renderMessageNode(child, depth + 1))}
+      </div>
+    );
+  };
+
+  const threadsList = (threads || []).sort((a, b) => b.messageCount - a.messageCount);
+
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6 font-mono">
-      <div className="flex justify-between items-end">
+    <div className="flex-1 flex flex-col h-full bg-background font-mono overflow-hidden">
+      <div className="p-6 border-b border-border/40 shrink-0 flex justify-between items-end bg-sidebar/30">
         <div>
-          <h1 className="text-2xl font-bold tracking-widest uppercase text-foreground">THREAD_ANALYSIS</h1>
-          <p className="text-xs text-muted-foreground uppercase mt-1 tracking-wider">
-            {stats.total} Conversations • {stats.long} Long Threads • {stats.multi} Multi-Party
+          <h1 className="text-2xl font-bold tracking-widest uppercase text-foreground flex items-center gap-3">
+            <MessagesSquare className="w-6 h-6 text-primary" />
+            Thread Reconstruction
+          </h1>
+          <p className="text-xs text-muted-foreground uppercase mt-2 tracking-wider">
+            {threadsList.length} Extracted Conversation Threads
           </p>
         </div>
-        
-        <div className="flex gap-2">
-          {['ALL', 'LONG', 'MULTI_PARTY'].map(f => (
+      </div>
+
+      <div className="flex-1 flex overflow-hidden">
+        {/* Thread List Sidebar */}
+        <div className="w-80 border-r border-border/40 overflow-auto bg-sidebar/10 flex flex-col">
+          <div className="p-4 border-b border-border/20 text-xs font-bold uppercase tracking-widest text-muted-foreground sticky top-0 bg-sidebar/90 backdrop-blur z-10">
+            Conversations
+          </div>
+          {threadsList.map(thread => (
             <button
-              key={f}
-              onClick={() => setFilter(f as any)}
-              className={`px-3 py-1 text-xs tracking-widest uppercase border rounded transition-colors flex items-center gap-2 ${
-                filter === f 
-                  ? 'bg-primary/20 text-primary border-primary/50' 
-                  : 'bg-transparent border-border/40 text-muted-foreground hover:bg-muted/20'
+              key={thread.id}
+              onClick={() => setSelectedThreadId(thread.id)}
+              className={`p-4 text-left border-b border-border/20 hover:bg-muted/20 transition-colors ${
+                selectedThreadId === thread.id ? 'bg-primary/10 border-l-2 border-l-primary' : 'border-l-2 border-l-transparent'
               }`}
             >
-              {f === 'LONG' && <GitCommit className="w-3.5 h-3.5" />}
-              {f === 'MULTI_PARTY' && <Users className="w-3.5 h-3.5" />}
-              {f === 'ALL' && <MessageSquare className="w-3.5 h-3.5" />}
-              {f.replace('_', ' ')}
+              <div className="font-bold text-sm text-foreground truncate mb-1" title={thread.subject || 'No Subject'}>
+                {thread.subject || 'No Subject'}
+              </div>
+              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                <span className="bg-muted/50 px-2 py-0.5 rounded uppercase tracking-widest">{thread.messageCount} Msgs</span>
+                {thread.lastMessageAt && (
+                  <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> {new Date(thread.lastMessageAt).toLocaleDateString()}</span>
+                )}
+              </div>
             </button>
           ))}
+          {threadsList.length === 0 && (
+            <div className="p-8 text-center text-muted-foreground opacity-50 text-xs">
+              No threads constructed yet. Run analysis.
+            </div>
+          )}
+        </div>
+
+        {/* Thread Hierarchy View */}
+        <div className="flex-1 overflow-auto p-6 bg-muted/5">
+          {selectedThreadId ? (
+            <div className="max-w-4xl mx-auto">
+              {rootMessages.length > 0 ? (
+                rootMessages.map(root => renderMessageNode(root))
+              ) : (
+                <div className="text-center p-12 text-muted-foreground opacity-50 italic">
+                  Thread messages are loading or unavailable.
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="h-full flex items-center justify-center text-muted-foreground opacity-50 italic">
+              Select a thread from the list to view the conversation hierarchy.
+            </div>
+          )}
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {filteredThreads.slice(0, 50).map(thread => (
-          <div key={thread.id} className="bg-card border border-border/50 rounded-lg p-4 flex flex-col h-[280px] shadow-sm hover:border-primary/50 transition-colors group">
-            <div className="mb-3 shrink-0">
-              <h3 className="font-bold text-sm text-foreground line-clamp-2 leading-tight group-hover:text-primary transition-colors" title={thread.subject}>
-                {thread.subject}
-              </h3>
-            </div>
-            
-            <div className="flex flex-wrap gap-2 mb-4 shrink-0">
-              <span className="text-[10px] bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full flex items-center gap-1 font-bold">
-                <MessageSquare className="w-3 h-3" /> {thread.messageCount} Msgs
-              </span>
-              <span className="text-[10px] bg-muted/50 text-muted-foreground border border-border/40 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Users className="w-3 h-3" /> {thread.participants.size} Actors
-              </span>
-              <span className="text-[10px] bg-muted/50 text-muted-foreground border border-border/40 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Clock className="w-3 h-3" /> 
-                {thread.startDate.getTime() !== 8640000000000000 ? format(thread.startDate, 'MMM d') : 'Unknown'}
-              </span>
-            </div>
-
-            <div className="flex-1 overflow-y-auto custom-scrollbar bg-background/50 rounded border border-border/20 p-2 space-y-1.5">
-              {thread.emails.map((email, idx) => (
-                <button
-                  key={email.id}
-                  onClick={() => handleOpenEmail(email.id)}
-                  className="w-full text-left p-2 rounded bg-card border border-border/40 hover:border-primary/50 hover:bg-muted/10 transition-colors flex flex-col gap-1 group/item"
-                >
-                  <div className="flex justify-between items-center text-[10px]">
-                    <span className="font-bold text-foreground/80 group-hover/item:text-primary truncate pr-2">
-                      {email.from?.address?.split('@')[0]}
-                    </span>
-                    <span className="text-muted-foreground shrink-0">
-                      {email.date ? format(new Date(email.date), 'MM/dd') : ''}
-                    </span>
-                  </div>
-                  <div className="text-[9px] text-muted-foreground line-clamp-1">
-                    {email.text ? email.text.substring(0, 60) + '...' : '(No snippet)'}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-        
-        {filteredThreads.length === 0 && (
-          <div className="col-span-full p-12 text-center text-muted-foreground opacity-50 italic bg-card border border-border/50 rounded-lg">
-            No threads match the selected filter.
-          </div>
-        )}
-      </div>
-      
-      {filteredThreads.length > 50 && (
-        <div className="text-xs text-center text-muted-foreground bg-muted/10 border border-border/20 rounded py-3">
-          Showing top 50 of {filteredThreads.length} threads.
-        </div>
-      )}
     </div>
   );
 }

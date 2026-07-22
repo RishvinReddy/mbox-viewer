@@ -75,6 +75,34 @@ export function EmailViewer() {
     window.print();
   };
 
+  const handleTagEvidence = async () => {
+    const { activeCaseId } = useMailVaultStore.getState();
+    if (!activeCaseId || !email) {
+      alert('Please start or select an active case first to tag evidence.');
+      return;
+    }
+
+    const existing = await db.evidence
+      .where('caseId')
+      .equals(activeCaseId)
+      .and(e => e.itemId === email.id)
+      .first();
+    
+    if (!existing) {
+      await db.evidence.put({
+        id: crypto.randomUUID(),
+        caseId: activeCaseId,
+        type: 'email',
+        itemId: email.id,
+        taggedAt: new Date(),
+        notes: ''
+      });
+      alert('Email successfully added to Case Evidence.');
+    } else {
+      alert('This email is already tagged as Case Evidence.');
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col h-full bg-[#0a0a0a] rounded-xl border border-border/40 m-4 shadow-sm overflow-hidden relative">
       {/* Decorative top gradient */}
@@ -83,7 +111,7 @@ export function EmailViewer() {
       <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar relative">
         <EmailActions 
           email={email}
-          onTagEvidence={() => {}}
+          onTagEvidence={handleTagEvidence}
           onAddFinding={() => {}}
           onFindRelated={() => {}}
           onInspectSource={() => setActiveTab('source')}

@@ -16,7 +16,19 @@ export function EmailList() {
       let results = await query.toArray();
 
       if (viewMode === 'evidence') {
-        results = results.filter(e => e.isStarred);
+        const { activeCaseId } = useMailVaultStore.getState();
+        if (activeCaseId) {
+          const evidenceItems = await db.evidence
+            .where('caseId')
+            .equals(activeCaseId)
+            .and(e => e.type === 'email')
+            .toArray();
+          const evidenceIds = new Set(evidenceItems.map(e => e.itemId));
+          results = results.filter(e => evidenceIds.has(e.id));
+        } else {
+          // If no active case, show empty
+          results = [];
+        }
       } else if (viewMode === 'attachments') {
         results = results.filter(e => e.hasAttachments);
       }

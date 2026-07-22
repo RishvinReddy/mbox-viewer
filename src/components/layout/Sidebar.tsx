@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/lib/db';
 import { 
-  Inbox, Tag, BarChart3, Paperclip, Clock, FileText, 
+  Inbox, Tag, BarChart3, Paperclip, Clock, FileText, Printer,
   Shield, Network, Activity, Globe, AlertTriangle, 
   Fingerprint, MessageSquare, Link, GitCompare, 
   BookOpen, Briefcase, Search, LayoutDashboard
@@ -31,13 +31,14 @@ export function Sidebar() {
   const emails = useLiveQuery(() => db.emails.toArray(), []) || [];
   const attachmentsCount = useLiveQuery(() => db.attachments.count(), []) || 0;
   const casesCount = useLiveQuery(() => db.cases.count(), []) || 0;
+  const evidenceCount = useLiveQuery(() => activeCaseId ? db.evidence.where('caseId').equals(activeCaseId).count() : 0, [activeCaseId]) || 0;
 
   const uniqueActors = new Set();
   let minDate = new Date();
   let maxDate = new Date(0);
   let fileHash = '';
 
-  let evidenceCount = 0;
+
   let emailWithAttachmentsCount = 0;
 
   emails.forEach(e => {
@@ -48,7 +49,6 @@ export function Sidebar() {
       if (eDate > maxDate) maxDate = eDate;
     }
     if (!fileHash && e.hash) fileHash = e.hash;
-    if (e.isStarred) evidenceCount++;
     if (e.hasAttachments) emailWithAttachmentsCount++;
   });
 
@@ -200,7 +200,13 @@ export function Sidebar() {
                   <button onClick={() => setViewMode('manifest')} className={getNavClass('manifest')}>
                     <div className="flex items-center gap-3">
                       <FileText className={getIconClass('manifest')} />
-                      <span className={getTextClass('manifest')}>REPORTS</span>
+                      <span className={getTextClass('manifest')}>MANIFEST</span>
+                    </div>
+                  </button>
+                  <button onClick={() => setViewMode('report')} className={getNavClass('report')}>
+                    <div className="flex items-center gap-3">
+                      <Printer className={getIconClass('report')} />
+                      <span className={getTextClass('report')}>REPORT</span>
                     </div>
                   </button>
                 </>

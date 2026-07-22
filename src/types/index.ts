@@ -64,9 +64,21 @@ export interface Attachment {
 
 export interface Thread {
   id: string;
-  subject: string;
-  emailIds: string[];
-  lastMessageDate: Date;
+  mailboxId: string;
+  rootMessageId: string | null;
+  subject: string | null;
+  firstMessageAt: Date | null;
+  lastMessageAt: Date | null;
+  messageCount: number;
+}
+
+export interface ThreadMessage {
+  id: string; // Add id for Dexie
+  threadId: string;
+  emailId: string;
+  parentEmailId: string | null;
+  depth: number;
+  sequence: number;
 }
 
 export interface DomainStats {
@@ -169,3 +181,45 @@ export interface Note {
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface Detection {
+  id: string;
+  caseId: string;
+  ruleId: string;
+  ruleVersion: number;
+  emailId: string | null;
+  category: 'authentication' | 'identity' | 'attachment' | 'temporal' | 'structure' | 'content' | 'correlation';
+  severity: 'info' | 'low' | 'medium' | 'high';
+  title: string;
+  description: string;
+  evidence: any[]; // Specific evidence context
+  status: 'new' | 'reviewed' | 'dismissed' | 'promoted';
+  createdAt: Date;
+}
+
+export interface AnalysisJob {
+  id: string;
+  caseId: string;
+  type: 'baseline' | 'full' | 'correlation' | 'threads';
+  status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled';
+  startedAt: Date | null;
+  completedAt: Date | null;
+  processed: number;
+  total: number;
+  analysisVersion: number;
+  error: string | null;
+}
+
+export interface ReportSnapshot {
+  id: string;
+  caseId: string;
+  generatedAt: Date;
+  reportType: 'manifest' | 'investigation';
+  applicationVersion: string;
+  parserVersion: number;
+  analysisVersion: number;
+  ruleVersions: Record<string, number>;
+  sourceMboxHash: string;
+  investigator: string;
+}
+
