@@ -3,10 +3,41 @@ import { ShieldCheck, Search, Database, Clock, Lock, ArrowRight, LayoutDashboard
 import Link from 'next/link';
 import Image from 'next/image';
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "MBOX Viewer",
+  applicationCategory: "SecurityApplication",
+  operatingSystem: "Web Browser",
+  url: "https://mbox-viewer-rishvinreddy.vercel.app",
+  description:
+    "A privacy-first browser-based MBOX email archive viewer and digital forensics analysis platform.",
+  author: {
+    "@type": "Person",
+    name: "Rishvin Reddy",
+    url: "https://rishvinreddy.vercel.app",
+  },
+  creator: {
+    "@type": "Person",
+    name: "Rishvin Reddy",
+    url: "https://rishvinreddy.vercel.app",
+  },
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+};
+
 export default function LandingPage() {
   return (
     <div className="h-screen bg-[#09090b] text-foreground font-sans selection:bg-primary/30 selection:text-primary overflow-x-hidden overflow-y-auto">
-      
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* 01. Navigation */}
       <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
