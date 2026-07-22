@@ -1,74 +1,138 @@
-# MBOX Viewer
-> A privacy-first, browser-based MBOX email archive viewer and digital forensics analysis platform.
+<div align="center">
 
-**Designed & Developed by [Rishvin Reddy](https://rishvinreddy.vercel.app)**
+<br/>
+
+```
+ ██████╗     ███╗   ███╗██████╗  ██████╗ ██╗  ██╗    ██╗   ██╗██╗███████╗██╗    ██╗███████╗██████╗ 
+ ██╔══██╗    ████╗ ████║██╔══██╗██╔═══██╗╚██╗██╔╝    ██║   ██║██║██╔════╝██║    ██║██╔════╝██╔══██╗
+ ██████╔╝    ██╔████╔██║██████╔╝██║   ██║ ╚███╔╝     ██║   ██║██║█████╗  ██║ █╗ ██║█████╗  ██████╔╝
+ ██╔══██╗    ██║╚██╔╝██║██╔══██╗██║   ██║ ██╔██╗     ╚██╗ ██╔╝██║██╔══╝  ██║███╗██║██╔══╝  ██╔══██╗
+ ██║  ██║    ██║ ╚═╝ ██║██████╔╝╚██████╔╝██╔╝ ██╗     ╚████╔╝ ██║███████╗╚███╔███╔╝███████╗██║  ██║
+ ╚═╝  ╚═╝    ╚═╝     ╚═╝╚═════╝  ╚═════╝ ╚═╝  ╚═╝      ╚═══╝  ╚═╝╚══════╝ ╚══╝╚══╝ ╚══════╝╚═╝  ╚═╝
+```
+
+<br/>
+
+**Privacy-first email archive analysis and digital forensics platform**
+
+<br/>
+
+[![MIT License](https://img.shields.io/badge/License-MIT-00e5ff?style=for-the-badge&logoColor=white)](LICENSE)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
+
+<br/>
+
+[![Live Demo](https://img.shields.io/badge/▶_LAUNCH_APP-00e5ff?style=for-the-badge&logoColor=black)](https://mbox-viewer.vercel.app)
+[![Portfolio](https://img.shields.io/badge/By_Rishvin_Reddy-rishvinreddy.vercel.app-00e5ff?style=for-the-badge&logoColor=black)](https://rishvinreddy.vercel.app)
+
+<br/>
+
+</div>
 
 ---
 
-## Overview
+<br/>
 
-MBOX Viewer is a modern, local-first application for opening, exploring, searching, analyzing, and investigating MBOX email archives directly in the browser.
+## `>_ What is MBOX Viewer?`
 
-Unlike conventional email-processing platforms that require users to upload their mailbox data to a remote server, MBOX Viewer is designed around a privacy-first architecture. MBOX files are processed locally within the user's browser using browser-native APIs, Web Workers, and IndexedDB.
+MBOX Viewer is a **local-first, browser-native forensics workstation** for opening, exploring, searching, analyzing, and investigating MBOX email archives — entirely in the browser.
 
-The application combines the usability of a modern email client with technical capabilities intended for email analysis and digital-forensics workflows.
+> **Your emails never leave your device.** All parsing, indexing, search, and analysis run locally via Web Workers and IndexedDB.
 
----
+The application pairs the usability of a modern email client with deep technical capabilities designed for email analysis and digital-forensics workflows.
 
-## Key Principles
-
-### Privacy First
-Mailbox contents are designed to remain on the user's device. The application processes MBOX data locally rather than uploading the complete mailbox to an application server.
-
-### Local-First Processing
-Parsing, indexing, searching, and analysis are performed in the browser wherever technically possible.
-
-### Progressive Analysis
-Large archives can be processed progressively so that discovered messages can become available without requiring the entire archive to be loaded into memory at once.
-
-### Forensic Transparency
-MBOX Viewer provides access to both reconstructed email content and the underlying technical evidence, including headers, routing information, authentication results, and raw source data.
+<br/>
 
 ---
 
-## Features
+## `>_ Key Principles`
 
-### Email Viewer
-- Gmail-like email reading experience
-- HTML email rendering
-- Plain-text email viewing
-- Sender and recipient information
-- CC and BCC metadata
-- Date and subject reconstruction
-- Attachment viewing
-- Thread information
-- Safe HTML isolation
-- Remote content blocking
+<br/>
 
-### MBOX Processing
-- MBOX archive parsing
-- Browser-based processing
-- Web Worker architecture
-- Progressive parsing
-- Chunk-based file reading
-- Large-file-oriented architecture
-- IndexedDB persistence
-- MIME message parsing
-- Malformed-message recovery
-- Parser diagnostics
+<table>
+<tr>
+<td width="25%" align="center">
 
-### Search
-Search email archives using fields such as:
-- Sender
-- Recipient
-- Subject
-- Body
-- Date
-- Domain
-- Attachment
-- Message metadata
+**🔒 Privacy First**
 
-Planned/advanced query syntax includes:
+Mailbox data stays on your device. Nothing is uploaded to any server.
+
+</td>
+<td width="25%" align="center">
+
+**⚡ Local Processing**
+
+Parsing, indexing, search, and analysis happen entirely in the browser.
+
+</td>
+<td width="25%" align="center">
+
+**📊 Progressive Analysis**
+
+Large archives stream progressively — discover emails while parsing continues.
+
+</td>
+<td width="25%" align="center">
+
+**🔍 Forensic Transparency**
+
+Full access to raw headers, routing, auth results, and RFC822 source.
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+---
+
+## `>_ Features`
+
+<br/>
+
+<details>
+<summary><strong>📧 Email Viewer</strong></summary>
+<br/>
+
+| Feature | Status |
+|---|---|
+| Gmail-style email reading | ✅ |
+| HTML email rendering | ✅ |
+| Plain-text fallback | ✅ |
+| Sender / Recipient / CC / BCC | ✅ |
+| Date & subject reconstruction | ✅ |
+| Attachment viewer | ✅ |
+| Thread information | ✅ |
+| Safe sandboxed HTML | ✅ |
+| Remote content blocking | ✅ |
+
+</details>
+
+<details>
+<summary><strong>⚙️ MBOX Processing Engine</strong></summary>
+<br/>
+
+| Feature | Status |
+|---|---|
+| MBOX archive parsing | ✅ |
+| Web Worker architecture | ✅ |
+| Progressive / streaming parse | ✅ |
+| Chunk-based large-file reading | ✅ |
+| IndexedDB persistence | ✅ |
+| MIME message parsing | ✅ |
+| Malformed-message recovery | ✅ |
+| Parser diagnostics | ✅ |
+
+</details>
+
+<details>
+<summary><strong>🔎 Search</strong></summary>
+<br/>
+
+Search across sender, recipient, subject, body, date, domain, attachment, and message metadata.
+
 ```text
 from:user@example.com
 to:user@example.com
@@ -79,347 +143,462 @@ before:2026-07-01
 domain:example.com
 ```
 
----
+</details>
 
-## Email Investigation
-
-The viewer provides four levels of inspection:
-
-**MESSAGE** — Displays the reconstructed email in a human-readable format.
-
-**DETAILS** — Displays structured technical and forensic information.
-
-**HEADERS** — Provides categorized access to email headers.
-
-**SOURCE** — Displays the underlying MBOX/RFC822 source representation for technical inspection.
+<br/>
 
 ---
 
-## Digital Forensics Features
+## `>_ Email Investigation`
 
-MBOX Viewer is being developed with email-investigation capabilities including:
+The viewer provides **four levels of inspection** for every message:
 
+<br/>
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                       EMAIL INVESTIGATION                       │
+├───────────┬───────────┬───────────────────┬─────────────────────┤
+│  MESSAGE  │  DETAILS  │     HEADERS       │       SOURCE        │
+│           │           │                   │                     │
+│ Rendered  │ Technical │ Categorized       │ Raw MBOX envelope   │
+│ email     │ forensic  │ header access:    │ + RFC822 source     │
+│ content   │ metadata  │ Auth · Delivery   │ for technical       │
+│           │           │ MIME · Gmail      │ inspection          │
+└───────────┴───────────┴───────────────────┴─────────────────────┘
+```
+
+<br/>
+
+---
+
+## `>_ Digital Forensics`
+
+<br/>
+
+<table>
+<tr>
+<td width="50%">
+
+**Email Intelligence**
 - MBOX envelope inspection
 - RFC822 header analysis
 - Message-ID analysis
-- Received-header analysis
-- Email routing reconstruction
+- Received-header chain reconstruction
+- Email routing path analysis
+- Gmail metadata extraction
+
+</td>
+<td width="50%">
+
+**Authentication**
 - SPF result extraction
 - DKIM result extraction
 - DMARC result extraction
 - ARC metadata analysis
-- Gmail metadata extraction
-- Attachment hashing
-- SHA-256 integrity information
+- Identity mismatch detection
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+**Artifacts**
+- Attachment hashing (SHA-256)
 - IOC extraction
 - Domain analysis
 - URL analysis
-- Identity mismatch detection
-- Timeline analysis
-- Cross-email correlation
+- Timeline reconstruction
+
+</td>
+<td width="50%">
+
+**Investigation**
 - Evidence tagging
-- Investigation findings
+- Findings log
 - Investigation notes
+- Cross-email correlation
+- Evidence Manifest export
 
-> Forensic information generated by the application should be independently validated before being relied upon in legal, regulatory, disciplinary, or other high-stakes proceedings.
+</td>
+</tr>
+</table>
 
----
+> ⚠️ Forensic information should be independently validated before use in legal, regulatory, or other high-stakes proceedings.
 
-## Analysis Workspace
-
-The Analysis workspace is designed to provide deeper insight into an archive. Planned and implemented analysis modules may include:
-
-- Overview
-- Communication Analysis
-- Timeline Analysis
-- Relationship Analysis
-- Domain Analysis
-- Attachment Analysis
-- Authentication Analysis
-- Anomaly Detection
-- Indicator Analysis
-- Thread Analysis
-- Link Analysis
-- Duplicate Detection
-- Cross-Email Correlation
+<br/>
 
 ---
 
-## Authentication Analysis
+## `>_ Analysis Workspace`
 
-Where relevant authentication information exists in archived headers, MBOX Viewer can interpret fields associated with:
+<br/>
 
 ```
-Authentication-Results
-ARC-Authentication-Results
-Received-SPF
-DKIM-Signature
-ARC-Seal
-ARC-Message-Signature
+ANALYSIS WORKSPACE
+│
+├── 📊 Overview            — Dataset summary and anomaly alerts
+├── 📡 Communication       — Sender/recipient activity graphs
+├── 🕐 Timeline            — Chronological message visualization
+├── 🔗 Relationships       — Actor relationship mapping
+├── 🌐 Domains             — Domain intelligence and frequency
+├── 📎 Attachments         — File inventory and hash analysis
+├── 🛡️  Authentication      — SPF · DKIM · DMARC · ARC
+├── ⚠️  Anomalies           — Header mismatches, routing flags
+├── 🔍 Indicators          — IOC extraction and pattern matching
+├── 💬 Threads             — Thread reconstruction
+├── 🔗 Link Analysis       — URL extraction and risk signals
+└── ⚖️  Compare             — Cross-email comparison
 ```
 
-Possible normalized results include: `PASS` · `FAIL` · `SOFTFAIL` · `NEUTRAL` · `UNKNOWN`
-
-The application does not assume that SPF or DKIM success automatically means DMARC success.
+<br/>
 
 ---
 
-## Privacy Architecture
+## `>_ Authentication Analysis`
+
+MBOX Viewer interprets archived authentication fields:
 
 ```
-MBOX File
-    │
-    ▼
-Browser File APIs
-    │
-    ▼
-Web Worker
-    │
-    ▼
-MBOX Parser
-    │
-    ▼
-MIME Parser
-    │
-    ▼
-IndexedDB
-    │
-    ├── Email Viewer
-    ├── Search
-    ├── Analytics
-    └── Forensic Analysis
+Authentication-Results      →  PASS · FAIL · SOFTFAIL · NEUTRAL · UNKNOWN
+ARC-Authentication-Results  →  Chain validation
+Received-SPF                →  Sender Policy Framework result
+DKIM-Signature              →  DomainKeys signature
+ARC-Seal / ARC-Message-Sig  →  ARC chain integrity
 ```
 
-The primary mailbox-processing pipeline is designed to operate within the browser.
+> SPF PASS and DKIM PASS do not automatically imply DMARC PASS. The application evaluates each independently.
+
+<br/>
 
 ---
 
-## Email Rendering Security
-
-HTML email is untrusted content. MBOX Viewer therefore follows defensive rendering principles such as:
-
-- Sandboxed email rendering
-- HTML sanitization
-- Script execution prevention
-- Remote resource blocking by default
-- Tracking-resource mitigation
-- Controlled external navigation
-- Attachment isolation
-- No automatic attachment execution
-
-Users should still treat email content and attachments as potentially untrusted.
-
----
-
-## Technology Stack
-
-**Application** — Next.js · React · TypeScript
-
-**UI** — Tailwind CSS · shadcn/ui · Lucide React · Framer Motion
-
-**Email Processing** — PostalMime · Custom MBOX streaming/boundary processing · Web Workers · Browser File APIs
-
-**Storage** — IndexedDB · Dexie.js
-
-**Search & Data** — Client-side indexing/search architecture · Zustand · Zod
-
-**Visualization** — Recharts
-
-**Cryptography** — Web Crypto API · SHA-256
-
-**Deployment** — Vercel
-
----
-
-## Application Architecture
+## `>_ Privacy Architecture`
 
 ```
-                    MBOX VIEWER
-                         │
-          ┌──────────────┴──────────────┐
-          │                             │
-     Application UI              Processing Engine
-          │                             │
-     Next.js/React                 Web Workers
-     TypeScript                         │
-          │                       MBOX Parser
-          │                             │
-          │                        PostalMime
-          │                             │
-          └──────────────┬──────────────┘
-                         │
-                      Dexie.js
-                         │
-                      IndexedDB
-                         │
-          ┌──────────────┼──────────────┐
-          │              │              │
-        Viewer          Search       Analysis
-                                         │
-                                  Digital Forensics
+  ┌──────────────┐
+  │  .MBOX FILE  │  ← stays on your device
+  └──────┬───────┘
+         │  Browser File API (no upload)
+         ▼
+  ┌──────────────┐
+  │  Web Worker  │  ← isolated background thread
+  └──────┬───────┘
+         │
+         ▼
+  ┌──────────────┐
+  │  MBOX Parser │
+  └──────┬───────┘
+         │
+         ▼
+  ┌──────────────┐
+  │  MIME Parser │  (PostalMime)
+  └──────┬───────┘
+         │
+         ▼
+  ┌──────────────┐
+  │   IndexedDB  │  ← local browser storage
+  └──────┬───────┘
+         │
+    ┌────┴────────────────────────┐
+    │                             │
+    ▼                             ▼
+Email Viewer               Analysis Engine
+Search                     Digital Forensics
 ```
+
+<br/>
 
 ---
 
-## Getting Started
+## `>_ Security Model`
 
-### Requirements
-- Node.js 20 or newer
-- npm
-- Git
+HTML email is **untrusted content**. MBOX Viewer enforces:
 
-### Clone the Repository
+| Protection | Mechanism |
+|---|---|
+| Script blocking | Sandboxed `<iframe>` |
+| HTML sanitization | Strip dangerous elements/attrs |
+| Remote resource blocking | Off by default, opt-in |
+| Tracking pixel mitigation | External resources blocked |
+| Attachment isolation | Object URLs, no auto-execute |
+| External navigation | Controlled link handling |
+
+<br/>
+
+---
+
+## `>_ Technology Stack`
+
+<br/>
+
+<table>
+<tr>
+<th>Layer</th>
+<th>Technologies</th>
+</tr>
+<tr>
+<td><strong>Application</strong></td>
+<td>
+
+![Next.js](https://img.shields.io/badge/Next.js-000?logo=nextdotjs&logoColor=white&style=flat-square)
+![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black&style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white&style=flat-square)
+
+</td>
+</tr>
+<tr>
+<td><strong>UI</strong></td>
+<td>
+
+![Tailwind](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white&style=flat-square)
+![shadcn/ui](https://img.shields.io/badge/shadcn/ui-000?style=flat-square)
+![Lucide](https://img.shields.io/badge/Lucide_React-F56565?style=flat-square)
+
+</td>
+</tr>
+<tr>
+<td><strong>Email Processing</strong></td>
+<td>PostalMime · Custom MBOX streaming · Web Workers · Browser File APIs</td>
+</tr>
+<tr>
+<td><strong>Storage</strong></td>
+<td>
+
+![IndexedDB](https://img.shields.io/badge/IndexedDB-Local-00e5ff?style=flat-square)
+![Dexie.js](https://img.shields.io/badge/Dexie.js-ORM-00e5ff?style=flat-square)
+
+</td>
+</tr>
+<tr>
+<td><strong>State & Data</strong></td>
+<td>Zustand · Zod · Client-side search</td>
+</tr>
+<tr>
+<td><strong>Visualization</strong></td>
+<td>Recharts</td>
+</tr>
+<tr>
+<td><strong>Cryptography</strong></td>
+<td>Web Crypto API · SHA-256</td>
+</tr>
+<tr>
+<td><strong>Deployment</strong></td>
+<td>
+
+![Vercel](https://img.shields.io/badge/Vercel-000?logo=vercel&logoColor=white&style=flat-square)
+
+</td>
+</tr>
+</table>
+
+<br/>
+
+---
+
+## `>_ Architecture`
+
+```
+                      MBOX VIEWER
+                           │
+           ┌───────────────┴───────────────┐
+           │                               │
+      Application UI               Processing Engine
+           │                               │
+      Next.js / React               Web Workers (×N)
+      TypeScript                          │
+           │                        MBOX Streaming Parser
+           │                               │
+           │                          PostalMime
+           │                               │
+           └───────────────┬───────────────┘
+                           │
+                        Dexie.js
+                           │
+                        IndexedDB
+                           │
+           ┌───────────────┼───────────────┐
+           │               │               │
+         Viewer          Search         Analysis
+                                            │
+                                    Digital Forensics
+                                    Evidence Manifest
+```
+
+<br/>
+
+---
+
+## `>_ Getting Started`
+
+### Prerequisites
+
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+node --version   # 20+
+npm --version    # 9+
 ```
 
-### Install Dependencies
+### Quick Start
+
 ```bash
+# Clone
+git clone https://github.com/RishvinReddy/mbox-viewer.git
+cd mbox-viewer
+
+# Install
 npm install
-```
 
-### Start Development Server
-```bash
+# Develop
 npm run dev
 ```
 
-Open: `http://localhost:3000`
+Open [`http://localhost:3000`](http://localhost:3000)
 
----
-
-## Production Build
+### Production
 
 ```bash
 npm run build
 npm start
 ```
 
----
-
-## How to Use
-
-1. Open MBOX Viewer.
-2. Select **Open MBOX File**.
-3. Choose an `.mbox` archive.
-4. Allow the browser to initialize the local workspace.
-5. The application begins parsing the archive.
-6. Open discovered emails while processing continues.
-7. Use Search, Analysis, Timeline, Attachments, and Forensics to investigate the archive.
-
-For detailed instructions, see [HOW_TO_USE.md](HOW_TO_USE.md).
+<br/>
 
 ---
 
-## Supported Sources
+## `>_ How to Use`
 
-The application is intended to support standards-compatible MBOX archives, including archives originating from:
+```
+1  →  Open MBOX Viewer in your browser
+2  →  Click "Open MBOX File" or drag-and-drop an .mbox archive
+3  →  Browser initializes local workspace (no upload)
+4  →  Archive streams and parses progressively
+5  →  Browse emails while parsing continues
+6  →  Use Search to locate specific messages
+7  →  Use Analysis workspace for forensic investigation
+8  →  Tag evidence, log findings, export Evidence Manifest
+```
 
-- Google Takeout
-- Mozilla Thunderbird
-- Other MBOX-compatible email systems
+Full walkthrough → **[HOW_TO_USE.md](HOW_TO_USE.md)**
 
-Compatibility may vary depending on how individual applications generate or modify MBOX data.
-
----
-
-## Data Storage
-
-Parsed application data may be stored locally using IndexedDB. Depending on browser behavior and application settings, local data may include:
-
-- Email metadata
-- Parsed message content
-- Attachment metadata
-- Search information
-- Analysis results
-- Findings
-- Investigation notes
-
-Users can clear local application data when it is no longer required.
+<br/>
 
 ---
 
-## Important Forensic Notice
+## `>_ Supported Sources`
 
-MBOX Viewer is an analysis and research tool. It is not represented as a certified forensic acquisition system.
+| Source | Compatibility |
+|---|---|
+| Google Takeout (`.mbox`) | ✅ Primary target |
+| Mozilla Thunderbird | ✅ Supported |
+| Standard MBOX-compatible clients | ✅ Best effort |
+| Custom / non-standard MBOX variants | ⚠️ Varies |
 
-The application does not guarantee:
-- Legal admissibility
-- Evidentiary authenticity
-- Court-approved chain of custody
-- Complete malware detection
-- Definitive phishing detection
-- Authoritative sender attribution
-
-For professional forensic investigations, results should be validated using appropriate forensic procedures and independently verified tools.
+<br/>
 
 ---
 
-## Security
+## `>_ Roadmap`
 
-Security vulnerabilities should not be disclosed through public GitHub issues. Please follow the process described in [SECURITY.md](SECURITY.md).
+| Feature | Status |
+|---|---|
+| Core email viewer | ✅ Shipped |
+| MBOX streaming parser | ✅ Shipped |
+| Analysis workspace (12 modules) | ✅ Shipped |
+| Evidence Manifest export | ✅ Shipped |
+| Authentication analysis (SPF/DKIM/DMARC) | ✅ Shipped |
+| Timeline explorer | ✅ Shipped |
+| Advanced relationship graphs | 🔜 Planned |
+| IOC correlation engine | 🔜 Planned |
+| Advanced query language | 🔜 Planned |
+| AI-assisted investigation | 🔜 Planned |
+| Multi-mailbox workspaces | 🔜 Planned |
+| PWA / offline mode | 🔜 Planned |
+
+<br/>
 
 ---
 
-## Contributing
+## `>_ Forensic Notice`
+
+> MBOX Viewer is an **analysis and research tool**. It is not a certified forensic acquisition system.
+
+The application does **not** guarantee:
+
+- ❌ Legal admissibility
+- ❌ Court-approved chain of custody
+- ❌ Complete malware detection
+- ❌ Definitive phishing detection
+- ❌ Authoritative sender attribution
+
+Results should be independently validated using appropriate forensic procedures before use in high-stakes proceedings.
+
+<br/>
+
+---
+
+## `>_ Security`
+
+Security vulnerabilities must **not** be disclosed publicly.
+
+Report privately via: **[SECURITY.md](SECURITY.md)**
+
+<br/>
+
+---
+
+## `>_ Contributing`
 
 Contributions, bug reports, documentation improvements, and feature proposals are welcome.
 
-Before contributing:
-1. Review the project architecture.
-2. Review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
-3. Check existing issues.
-4. Create a focused branch.
-5. Test your changes.
-6. Submit a pull request with a clear explanation.
+```
+1  →  Review the project architecture
+2  →  Read CODE_OF_CONDUCT.md
+3  →  Check existing issues
+4  →  Create a focused branch
+5  →  Test your changes
+6  →  Submit a pull request
+```
+
+<br/>
 
 ---
 
-## Roadmap
+## `>_ License`
 
-Potential future capabilities include:
+```
+MIT License — Copyright (c) 2026 Rishvin Reddy
+```
 
-- Advanced relationship graphs
-- IOC correlation
-- Improved thread reconstruction
-- Forensic report generation
-- Evidence manifests
-- Advanced query language
-- Duplicate and near-duplicate analysis
-- Mail infrastructure analysis
-- Optional AI-assisted investigation
-- Multi-mailbox workspaces
-- PWA/offline enhancements
+See **[LICENSE](LICENSE)** for full terms.
+
+<br/>
 
 ---
 
-## Author
+<br/>
 
-**Rishvin Reddy**
+<div align="center">
 
-MBOX Viewer is designed and developed by Rishvin Reddy.
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                                                                     │
+│   >_ MBOX_VIEWER                                                    │
+│      BY RISHVIN REDDY                                               │
+│                                                                     │
+│   Privacy-first email archive analysis and digital forensics.       │
+│                                                                     │
+│   ✦  Local processing    ✦  No upload    ✦  Open source            │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
 
-Portfolio: [https://rishvinreddy.vercel.app](https://rishvinreddy.vercel.app)
+<br/>
 
----
+**Designed & Developed by [Rishvin Reddy](https://rishvinreddy.vercel.app)**
 
-## License
+[![Portfolio](https://img.shields.io/badge/Portfolio-rishvinreddy.vercel.app-00e5ff?style=for-the-badge)](https://rishvinreddy.vercel.app)
+[![GitHub](https://img.shields.io/badge/GitHub-RishvinReddy-181717?style=for-the-badge&logo=github)](https://github.com/RishvinReddy)
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+<br/>
 
----
-
-## Acknowledgements
-
-This project builds upon open web standards and the broader open-source ecosystem for email parsing, browser storage, frontend development, and digital-forensics research.
-
----
-
-<p align="center">
-  <strong>MBOX Viewer</strong><br>
-  Privacy-first email archive analysis and digital forensics.
-</p>
-<p align="center">
-  Designed & Developed by
-  <a href="https://rishvinreddy.vercel.app"><strong>Rishvin Reddy</strong></a>
-</p>
+</div>
