@@ -1,33 +1,102 @@
 # Code of Conduct
 
-As the creator and maintainer of this project, my goal is to build something that helps others and fosters a positive, welcoming environment. 
+## Our Commitment
 
-## My Pledge
+MBOX Viewer is committed to providing a welcoming, professional, and respectful environment for everyone participating in the project.
 
-I, Rishvin Reddy, pledge to make participation in this project a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+This applies to contributors, maintainers, researchers, users, and community members.
 
-I pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy environment.
+---
 
 ## Expected Behavior
 
-Since this is my personal project that I am sharing with the world, I ask that anyone who uses it, comments on it, or contributes to it respects the following standards:
+Community members are expected to:
 
-* **Demonstrate empathy and kindness:** Treat others the way you want to be treated.
-* **Be respectful:** Differing opinions and viewpoints are fine, but keep the conversation constructive.
-* **Give graceful feedback:** If you find a bug or think my code could be better, constructive feedback is always appreciated! 
-* **Focus on the greater good:** Remember that this tool was built to help people solve problems. Let's keep the focus on making it better for everyone.
+- Communicate respectfully and professionally.
+- Provide constructive technical feedback.
+- Respect different experiences and perspectives.
+- Focus discussions on improving the project.
+- Respect user privacy and security.
+- Handle security research responsibly.
+- Avoid sharing private mailbox data without authorization.
+- Give appropriate attribution for contributions.
+- Accept constructive review professionally.
+
+---
 
 ## Unacceptable Behavior
 
-I will not tolerate:
-* The use of sexualized language or imagery, and sexual attention or advances of any kind.
-* Trolling, insulting or derogatory comments, and personal or political attacks.
-* Public or private harassment.
-* Publishing others' private information without their explicit permission.
-* Any other conduct which could reasonably be considered inappropriate.
+The following behavior is not acceptable:
+
+- Harassment or intimidation
+- Discriminatory or derogatory comments
+- Personal attacks
+- Threats
+- Deliberate disruption of project discussions
+- Publishing another person's private information
+- Unauthorized sharing of email archives or forensic evidence
+- Malicious exploitation of reported vulnerabilities
+- Spam
+- Fraudulent contribution claims
+- Knowingly submitting malicious code
+
+---
+
+## Security Research
+
+Because MBOX Viewer handles potentially sensitive email archives, contributors conducting security research must follow responsible disclosure practices.
+
+Security vulnerabilities should be reported according to [SECURITY.md](SECURITY.md).
+
+Do not publicly disclose an exploitable vulnerability before maintainers have had a reasonable opportunity to investigate and address it.
+
+---
+
+## Privacy
+
+Do not submit real private mailbox data to:
+
+- GitHub issues
+- Pull requests
+- Discussions
+- Test fixtures
+- Documentation
+
+unless you have explicit authorization to publish that data. Test fixtures should use synthetic, anonymized, or otherwise appropriately authorized data.
+
+---
 
 ## Enforcement
 
-If you experience or witness any unacceptable behavior, please reach out to me directly. Since I maintain this project, I take these reports seriously and will review and investigate all complaints promptly and fairly. I reserve the right to block, ban, or remove anyone who violates these standards from the project repository.
+Project maintainers may remove, edit, or reject comments, commits, issues, pull requests, discussions, and contributions that violate this Code of Conduct.
 
-Thank you for helping me keep this project a safe and helpful space for everyone!
+Serious or repeated violations may result in temporary or permanent restrictions from participating in the project.
+
+---
+
+## Reporting Conduct Issues
+
+Conduct concerns should be reported privately to the project maintainer.
+
+**Rishvin Reddy**
+
+Portfolio: [https://rishvinreddy.vercel.app](https://rishvinreddy.vercel.app)
+
+Reports will be reviewed as fairly and confidentially as reasonably possible.
+
+---
+
+## Scope
+
+This Code of Conduct applies to official project spaces and when an individual is publicly representing the MBOX Viewer project.
+
+---
+
+## Attribution
+
+This Code of Conduct is inspired by established open-source community standards, including the Contributor Covenant.
+
+---
+
+**MBOX Viewer**
+Designed & Developed by [Rishvin Reddy](https://rishvinreddy.vercel.app)

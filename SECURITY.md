@@ -1,33 +1,211 @@
 # Security Policy
 
-Security is a top priority for me, especially since MBOX Viewer is designed to handle potentially sensitive digital forensics data and emails. I built this tool to help others, and ensuring their data remains secure is paramount.
+Security is an important part of MBOX Viewer because the application processes potentially untrusted email archives, HTML content, headers, links, and attachments.
+
+**Project Maintainer: [Rishvin Reddy](https://rishvinreddy.vercel.app)**
+
+---
 
 ## Supported Versions
 
-Currently, I only actively support and provide security updates for the latest code on the `main` branch. 
+Security fixes are generally applied to the latest actively maintained version of MBOX Viewer.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| main    | :white_check_mark: |
-| older   | :x:                |
+| Version | Supported |
+|---|---|
+| Latest release | ✅ Yes |
+| Development branch | ⚠️ Best effort |
+| Older releases | ❌ No guarantee |
+
+Users are encouraged to use the latest available version.
+
+---
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability within MBOX Viewer, I ask that you **DO NOT open a public issue**. Since this tool is meant to help people, I want to ensure vulnerabilities are handled responsibly before they are made public.
+Please do **not** publicly disclose security vulnerabilities through:
 
-Instead, please report it to me privately. You can reach out to me (Rishvin Reddy) directly via email or through private messaging on GitHub. 
+- Public GitHub issues
+- Public discussions
+- Social media
+- Pull request comments
 
-When you report a vulnerability, please include:
-- A detailed description of the issue.
-- Step-by-step instructions on how I can reproduce it.
-- Any potential impact you foresee.
+Public disclosure before a fix is available may put users at risk.
 
-I will acknowledge receipt of your vulnerability report as soon as I see it. If a fix is required, I will prioritize it and push a patch to the repository as quickly as possible.
+Instead, contact the project maintainer privately through an appropriate private contact method listed on:
 
-## My Client-Side Security Guarantee
-I specifically architected MBOX Viewer to be a **100% client-side application**. 
-- There is NO backend server, NO database, and NO telemetry.
-- Your `.mbox` files are parsed entirely locally inside your browser using the File API.
-- Your data NEVER leaves your local machine.
+**[https://rishvinreddy.vercel.app](https://rishvinreddy.vercel.app)**
 
-To protect against Cross-Site Scripting (XSS) when rendering raw HTML emails, I utilize DOMPurify to aggressively sanitize all email content before it touches the DOM. If you find a bypass for this, please let me know immediately!
+Include as much information as reasonably possible.
+
+---
+
+## What to Include
+
+A useful vulnerability report should contain:
+
+1. Vulnerability description
+2. Affected component
+3. Steps to reproduce
+4. Expected behavior
+5. Actual behavior
+6. Potential impact
+7. Browser and operating system
+8. Application version or commit
+9. Proof of concept, if safe to provide
+10. Suggested remediation, if known
+
+Please avoid including unnecessary sensitive personal information or real private mailbox data.
+
+---
+
+## Security Scope
+
+Security-sensitive components include:
+
+### MBOX Processing
+- MBOX boundary detection
+- MIME parsing
+- Character decoding
+- Large-file processing
+- Parser memory handling
+
+### HTML Email Rendering
+- HTML sanitization
+- Sandboxed iframe behavior
+- Script blocking
+- External resource handling
+- Dangerous URL handling
+- CSS-based external requests
+
+### Attachments
+- Attachment extraction
+- Filename sanitization
+- MIME handling
+- Object URLs
+- Attachment downloads
+- Hash calculation
+
+### Browser Storage
+- IndexedDB
+- Local analysis state
+- Investigation notes
+- Findings
+- Cached mailbox information
+
+### Application Security
+- Cross-site scripting
+- Content Security Policy bypasses
+- Unsafe HTML injection
+- Prototype pollution
+- Dependency vulnerabilities
+- Unauthorized network requests
+
+---
+
+## Email Content Is Untrusted
+
+All imported mailbox content must be considered untrusted. An email may contain:
+
+- Malicious HTML
+- Script payloads
+- Tracking pixels
+- External resources
+- Dangerous links
+- Malformed MIME
+- Extremely large payloads
+- Malicious attachments
+- Unexpected character encodings
+
+The application should never assume that an email is safe merely because it exists inside an MBOX archive.
+
+---
+
+## HTML Rendering Security
+
+HTML email should be:
+
+- Sanitized
+- Rendered in an isolated/sandboxed environment
+- Prevented from executing scripts
+- Prevented from automatically submitting forms
+- Prevented from navigating the parent application
+- Prevented from automatically opening popups
+- Prevented from automatically loading remote resources by default
+
+Remote resources should require explicit user action where applicable.
+
+---
+
+## Remote Content
+
+Remote email content can have privacy implications. Loading a remote image or other resource may expose information such as:
+
+- IP address
+- Approximate network location
+- Browser/network metadata
+- Time the message was viewed
+
+For this reason, remote content should remain blocked by default.
+
+---
+
+## Attachments
+
+MBOX Viewer does not guarantee that extracted attachments are safe. Users should treat attachments as potentially malicious. The application should never automatically execute an attachment.
+
+File hashes are integrity identifiers and do not prove that a file is safe.
+
+---
+
+## Local-First Security Model
+
+MBOX Viewer is designed so that normal mailbox parsing occurs locally in the browser. Future features that communicate with external services must clearly disclose this behavior before transmitting mailbox-derived information.
+
+---
+
+## Dependency Security
+
+Project dependencies should be kept current. Recommended maintenance includes:
+
+```bash
+npm audit
+```
+
+And reviewing automated dependency security alerts where configured. Security updates should be tested before deployment.
+
+---
+
+## Forensic Limitations
+
+MBOX Viewer is not represented as a certified digital-forensics acquisition platform. Security and forensic results should not automatically be interpreted as proof of:
+
+- Malware
+- Phishing
+- Sender identity
+- Message authenticity
+- Criminal activity
+- Evidence tampering
+
+Results should be independently validated when used in high-stakes investigations.
+
+---
+
+## Responsible Disclosure
+
+Researchers are encouraged to:
+
+- Report vulnerabilities privately
+- Avoid accessing data belonging to others
+- Avoid destructive testing against production systems
+- Minimize collection of sensitive data
+- Allow reasonable time for remediation before public disclosure
+
+---
+
+## Maintainer
+
+**Rishvin Reddy**
+
+Portfolio: [https://rishvinreddy.vercel.app](https://rishvinreddy.vercel.app)
+
+Thank you for helping improve the security of MBOX Viewer.

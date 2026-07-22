@@ -1,0 +1,17 @@
+{
+  "name": "MBOX Viewer V2",
+  "short_name": "MBOX V2",
+  "description": "Privacy-first Email Forensics & MBOX Analysis Platform",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#00e5ff",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}
