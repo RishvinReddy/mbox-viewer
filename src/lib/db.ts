@@ -19,6 +19,13 @@ import type {
   ThreadMessage,
   ReportSnapshot
 } from '@/types';
+import type {
+  ImportBenchmark,
+  SearchBenchmarkSample,
+  UsabilityEvaluation,
+  TaskMeasurement,
+  BenchmarkValidation
+} from '@/lib/benchmarks/types';
 
 export class MailVaultDatabase extends Dexie {
   emails!: Table<Email, string>;
@@ -44,8 +51,15 @@ export class MailVaultDatabase extends Dexie {
   threadMessages!: Table<ThreadMessage, string>;
   reportSnapshots!: Table<ReportSnapshot, string>;
 
+  // V2.1 Benchmark & Evaluation Tables
+  benchmarkRuns!: Table<ImportBenchmark, string>;
+  benchmarkSearchSamples!: Table<SearchBenchmarkSample, string>;
+  benchmarkUsability!: Table<UsabilityEvaluation, string>;
+  benchmarkTasks!: Table<TaskMeasurement, string>;
+  benchmarkValidations!: Table<BenchmarkValidation, string>;
+
   // Schema metadata
-  readonly schemaVersion = 9;
+  readonly schemaVersion = 10;
   readonly parserVersion = 3;
   readonly analysisVersion = 2;
 
@@ -92,6 +106,16 @@ export class MailVaultDatabase extends Dexie {
     // V9: Index mailboxId on threads
     this.version(9).stores({
       threads: 'id, mailboxId, lastMessageDate'
+    });
+
+    // V10: V2.1 Statistical Testing & Evaluation (Isolated Benchmark Subsystem)
+    // Additive migration: existing tables and data are NOT cleared or modified.
+    this.version(10).stores({
+      benchmarkRuns: 'id, datasetName, startedAt',
+      benchmarkSearchSamples: 'id, runId, timestamp',
+      benchmarkUsability: 'id, participantId, submittedAt',
+      benchmarkTasks: 'id, runId, taskType, timestamp',
+      benchmarkValidations: 'id, benchmarkRunId, metric, verifiedAt'
     });
   }
 }

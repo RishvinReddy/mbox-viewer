@@ -21,10 +21,11 @@ import { Button } from '../ui/button';
 import { useRef, useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
-import { Home } from 'lucide-react';
+import { Home, Settings as SettingsIcon } from 'lucide-react';
+import { EvaluationSettingsModal } from '../settings/EvaluationSettingsModal';
 
 export function AppLayout() {
-  const { isParsing, parsingProgress, viewMode } = useMailVaultStore();
+  const { isParsing, parsingProgress, viewMode, isSettingsModalOpen, setSettingsModalOpen, benchmarkMode } = useMailVaultStore();
   const emailCount = useLiveQuery(() => db.emails.count(), []);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -78,7 +79,20 @@ export function AppLayout() {
           </div>
         </div>
 
-        <div className="w-[15%] min-w-[200px] flex items-center justify-end gap-3">
+        <div className="w-[15%] min-w-[200px] flex items-center justify-end gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 gap-1.5 bg-muted/20 border-border/50 font-mono text-xs tracking-widest uppercase relative"
+            onClick={() => setSettingsModalOpen(true)}
+            title="Application & Evaluation Settings"
+          >
+            <SettingsIcon className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Settings</span>
+            {benchmarkMode && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="Benchmark Mode Active" />
+            )}
+          </Button>
           <Button 
             variant="outline" 
             size="sm" 
@@ -184,6 +198,11 @@ export function AppLayout() {
           </div>
         </div>
       )}
+
+      <EvaluationSettingsModal 
+        isOpen={isSettingsModalOpen} 
+        onClose={() => setSettingsModalOpen(false)} 
+      />
     </div>
   );
 }

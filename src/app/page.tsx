@@ -60,8 +60,9 @@ export default function LandingPage() {
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-muted-foreground">
             <a href="#features" className="hover:text-foreground transition-colors">Features</a>
             <a href="#forensics" className="hover:text-foreground transition-colors">Forensics</a>
+            <Link href="/benchmarks" className="hover:text-foreground transition-colors text-indigo-400 font-semibold">Benchmarks</Link>
             <a href="#privacy" className="hover:text-foreground transition-colors">Privacy</a>
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">GitHub</a>
+            <a href="https://github.com/RishvinReddy/mbox-viewer" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">GitHub</a>
           </div>
           <a href="#upload" className="text-xs font-mono font-bold tracking-widest uppercase bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-full hover:bg-primary/20 transition-colors">
             Open MBOX

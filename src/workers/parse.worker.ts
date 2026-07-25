@@ -366,7 +366,15 @@ self.onmessage = async (e: MessageEvent) => {
       await processIocCandidate('sha256', hashHex, emailId, 'routing', 'MBOX Record', observedDate);
 
       // Send success back to coordinator
-      self.postMessage({ type: 'PARSE_SUCCESS', payload: { emailId } });
+      self.postMessage({ 
+        type: 'PARSE_SUCCESS', 
+        payload: { 
+          emailId,
+          attachmentsCount: attachmentIds.length,
+          isPartial: parserStatus === 'partial',
+          warningsCount: parserWarnings.length
+        } 
+      });
     } catch (error) {
       console.error("Worker parsing error:", error);
       self.postMessage({ type: 'PARSE_ERROR', payload: { error: String(error) } });

@@ -5,12 +5,14 @@ import { db } from '@/lib/db';
 import { useMailVaultStore } from '@/store';
 import { format } from 'date-fns';
 import { Download, ArrowDownUp } from 'lucide-react';
+import { getBenchmarkObserver } from '@/lib/benchmarks/core/observer';
 
 export function EmailList() {
   const { selectedEmailId, setSelectedEmailId, searchQuery, viewMode } = useMailVaultStore();
   
   const emails = useLiveQuery(
     async () => {
+      const startPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
       let query = db.emails.orderBy('date').reverse();
       
       let results = await query.toArray();
@@ -79,6 +81,15 @@ export function EmailList() {
           
           return true;
         });
+      }
+
+      if (searchQuery) {
+        const durationMs = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - startPerf;
+        const benchmarkEnabled = useMailVaultStore.getState().benchmarkMode;
+        if (benchmarkEnabled) {
+          const observer = getBenchmarkObserver(true);
+          observer.recordSearch(durationMs, results.length, results.length, 'keyword_filter');
+        }
       }
 
       return results;

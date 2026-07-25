@@ -30,7 +30,17 @@ interface MailVaultState {
 
   analysisTab: AnalysisTab;
   setAnalysisTab: (tab: AnalysisTab) => void;
+
+  benchmarkMode: boolean;
+  setBenchmarkMode: (enabled: boolean) => void;
+
+  isSettingsModalOpen: boolean;
+  setSettingsModalOpen: (open: boolean) => void;
 }
+
+const initialBenchmarkMode = typeof window !== 'undefined' 
+  ? localStorage.getItem('mbox_benchmark_mode') === 'true'
+  : false;
 
 export const useMailVaultStore = create<MailVaultState>((set) => ({
   appMode: 'reader',
@@ -62,4 +72,15 @@ export const useMailVaultStore = create<MailVaultState>((set) => ({
 
   analysisTab: 'overview',
   setAnalysisTab: (tab) => set({ analysisTab: tab }),
+
+  benchmarkMode: initialBenchmarkMode,
+  setBenchmarkMode: (enabled) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('mbox_benchmark_mode', String(enabled));
+    }
+    set({ benchmarkMode: enabled });
+  },
+
+  isSettingsModalOpen: false,
+  setSettingsModalOpen: (open) => set({ isSettingsModalOpen: open }),
 }));

@@ -1,6 +1,8 @@
 import { useMailVaultStore } from '@/store';
 import { db } from '@/lib/db';
 import { ThreadEngine } from '@/lib/analysis/threadEngine';
+import { getBenchmarkObserver } from '@/lib/benchmarks/core/observer';
+import type { IBenchmarkObserver } from '@/lib/benchmarks/core/noopObserver';
 
 const CHUNK_SIZE = 1024 * 1024 * 4; // Start with 4MB chunks
 const MAX_WORKERS = navigator.hardwareConcurrency ? Math.max(1, navigator.hardwareConcurrency - 1) : 3;
@@ -14,10 +16,12 @@ export class MboxCoordinator {
   private isReading = false;
   private processedBytes = 0;
   private parsedEmails = 0;
+  private observer: IBenchmarkObserver;
 
   constructor(file: File) {
     this.file = file;
     this.mailboxId = crypto.randomUUID();
+    this.observer = getBenchmarkObserver(false);
     
     // Initialize workers
     for (let i = 0; i < MAX_WORKERS; i++) {
@@ -32,12 +36,20 @@ export class MboxCoordinator {
   }
 
   private handleWorkerMessage(e: MessageEvent) {
-    const { type } = e.data;
+    const { type, payload } = e.data;
     if (type === 'PARSE_SUCCESS' || type === 'PARSE_ERROR') {
       this.activeWorkers--;
       if (type === 'PARSE_SUCCESS') {
         this.parsedEmails++;
         useMailVaultStore.getState().updateProgress({ parsedEmails: this.parsedEmails });
+        this.observer.observeParseResult({
+          success: true,
+          isPartial: payload?.isPartial,
+          attachmentsCount: payload?.attachmentsCount,
+          warningsCount: payload?.warningsCount
+        });
+      } else {
+        this.observer.observeParseResult({ success: false });
       }
       this.dispatchNext();
     }
@@ -65,6 +77,7 @@ export class MboxCoordinator {
       (async () => {
         try {
           await db.mailboxes.update(this.mailboxId, { status: 'completed' });
+          await this.observer.completeImport();
           // Run Phase 2 Thread Reconstruction automatically
           await ThreadEngine.reconstructThreads(this.mailboxId);
         } catch (err) {
@@ -77,6 +90,10 @@ export class MboxCoordinator {
   }
 
   public async start() {
+    const benchmarkEnabled = useMailVaultStore.getState().benchmarkMode;
+    this.observer = getBenchmarkObserver(benchmarkEnabled);
+    this.observer.startImport(this.file.name, this.file.size);
+
     useMailVaultStore.getState().setParsing(true);
     useMailVaultStore.getState().updateProgress({ 
       totalBytes: this.file.size, 
