@@ -45,6 +45,12 @@ The application pairs the usability of a modern email client with deep technical
 
 <br/>
 
+<div align="center">
+  <img src="public/screenshots/01-landing.png" alt="MBOX Viewer - Landing Page" width="100%" />
+</div>
+
+<br/>
+
 ---
 
 ## `>_ Key Principles`
@@ -170,6 +176,12 @@ The viewer provides **four levels of inspection** for every message:
 
 <br/>
 
+<div align="center">
+  <img src="public/screenshots/02-reader.png" alt="Email Reader and Message Inspection" width="100%" />
+</div>
+
+<br/>
+
 ---
 
 ## `>_ Digital Forensics`
@@ -253,6 +265,32 @@ ANALYSIS WORKSPACE
 
 <br/>
 
+### `>_ Forensic Intelligence & Visualizations`
+
+<br/>
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>📡 Communication & Actor Networks</strong><br/><br/>
+      <img src="public/screenshots/03-relationships.png" alt="Communication Analysis" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>🌐 Domain Traffic & Provider Volume</strong><br/><br/>
+      <img src="public/screenshots/06-domain-analysis.png" alt="Domain Analysis" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <br/>
+      <strong>🔗 Link Analysis & Threat Indicators (IOCs)</strong><br/><br/>
+      <img src="public/screenshots/05-link-analysis.png" alt="Link Analysis" width="100%" />
+    </td>
+  </tr>
+</table>
+
+<br/>
+
 ---
 
 ## `>_ Authentication Analysis`
@@ -268,6 +306,12 @@ ARC-Seal / ARC-Message-Sig  →  ARC chain integrity
 ```
 
 > SPF PASS and DKIM PASS do not automatically imply DMARC PASS. The application evaluates each independently.
+
+<br/>
+
+<div align="center">
+  <img src="public/screenshots/04-authentication.png" alt="Authentication and Delivery Path Analysis" width="100%" />
+</div>
 
 <br/>
 
